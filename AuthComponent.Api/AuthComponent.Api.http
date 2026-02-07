@@ -1,0 +1,12 @@
+@HostAddress = http://localhost:5173/api/v1/
+@ContentType = application/json
+
+###
+
+# POST: Inicio de Sesión de Plataformas
+# @name InicioSesion
+POST {{HostAddress}}/auth/login
+Content-Type: {{ContentType}}
+
+###
+

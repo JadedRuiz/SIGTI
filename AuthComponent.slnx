@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../../../../../../source/repos/AuthComponent/AuthComponent.Api/AuthComponent.Api.csproj" />
+  <Project Path="../../../../../../source/repos/AuthComponent/AuthComponent.Core/AuthComponent.Core.csproj" />
+  <Project Path="../../../../../../source/repos/AuthComponent/AuthComponent.Shared/AuthComponent.Shared.csproj" Id="3c8fcb74-f3af-4d92-ad3a-3ffd8c8e4caf" />
+</Solution>
