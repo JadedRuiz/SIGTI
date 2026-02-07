@@ -130,7 +130,7 @@ namespace AuthComponent.Core.Services
             {
                 // 1. Validaciones
                 bool lenguajeExist = await _context.Cat_Lenguajes.AnyAsync(l => (l.Nombre == request.Nombre && l.Version == request.Version));
-                if (lenguajeExist) return GeneralResponse<string>.Failure(DiccionarioMensajes.CAT.ExisteLenguaje);
+                if (lenguajeExist) return GeneralResponse<LenguajeDto>.Failure(DiccionarioMensajes.CAT.ExisteLenguaje);
 
                 Cat_Lenguaje lenguaje = new Cat_Lenguaje
                 {
@@ -143,10 +143,16 @@ namespace AuthComponent.Core.Services
                 _context.Cat_Lenguajes.Add(lenguaje);
                 await _context.SaveChangesAsync();
 
-                return GeneralResponse<string>.Ok(string.Empty);
+                return GeneralResponse<LenguajeDto>.Ok(new LenguajeDto
+                {
+                    Nombre = lenguaje.Nombre,
+                    Version = lenguaje.Version,
+                    HexColor = lenguaje.HexColor,
+                    Tipo = lenguaje.Descripcion
+                });
             } catch
             {
-                return GeneralResponse<string>.Failure(DiccionarioMensajes.GE.BDSaveError);
+                return GeneralResponse<LenguajeDto>.Failure(DiccionarioMensajes.GE.BDSaveError);
             }
         }
     }
