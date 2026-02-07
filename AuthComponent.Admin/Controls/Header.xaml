@@ -1,0 +1,69 @@
+<UserControl
+    x:Class="AuthComponent.Admin.Controls.Header"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:us="using:AuthComponent.Admin.ViewModels"
+    mc:Ignorable="d">
+
+    <StackPanel Spacing="12" Margin="0,0,0,20" Orientation="Vertical">
+
+        <TextBlock Text="{x:Bind ViewModel.Titulo, Mode=OneWay}" 
+                   FontFamily="{StaticResource LatoBold}" 
+                   FontSize="28" 
+                   FontWeight="Bold" 
+                   Foreground="{ThemeResource BlackBrush}"/>
+
+        <Grid x:Name="ItemMenu">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button IsEnabled="{x:Bind IsStringNotNull(ViewModel.Documentacion), Mode=OneWay}"
+                    BorderBrush="{StaticResource BorderColor}"
+                    Padding="15,5"
+                    CornerRadius="3">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="Documentación"
+                               Foreground="{ThemeResource BlackBrush}"
+                               FontFamily="{StaticResource LatoBlack}"
+                               FontSize="14"/>
+                    <FontIcon Glyph="&#xE8A7;" FontSize="16" Foreground="{ThemeResource BlackBrush}"/>
+                </StackPanel>
+            </Button>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+
+                <Button IsEnabled="{x:Bind ViewModel.BReporte, Mode=OneWay}"
+                        ToolTipService.ToolTip="Descargar Reporte"
+                        CornerRadius="3"
+                        BorderBrush="{StaticResource BorderColor}">
+                    <FontIcon Glyph="&#xF56E;" FontSize="16"/>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Reportar Problema"
+                        CornerRadius="3"
+                        BorderBrush="{StaticResource BorderColor}">
+                    <FontIcon Glyph="&#xE730;" FontSize="16"/>
+                </Button>
+
+                <AppBarSeparator/>
+
+                <ToggleButton IsChecked="{x:Bind ViewModel.BFavorito, Mode=TwoWay}" 
+                              Command="{x:Bind ViewModel.ToggleFavCommand}"
+                              ToolTipService.ToolTip="Favorito"
+                              CornerRadius="3"
+                              BorderBrush="{StaticResource BorderColor}">
+                    <FontIcon Glyph="&#xE734;" FontSize="16"/>
+                </ToggleButton>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{x:Bind ViewModel.Descripcion, Mode=OneWay}"
+                   FontSize="15"
+                   FontFamily="{StaticResource LatoRegular}"
+                   Foreground="{StaticResource BlackBrush}"/>
+    </StackPanel>
+</UserControl>

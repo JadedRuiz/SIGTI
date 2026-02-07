@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AuthComponent.Admin.Controls.AddTecnologiaControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <StackPanel Spacing="15" MinWidth="450">
+        <TextBox x:Name="TxtNombre" Header="Nombre" PlaceholderText="Ej. Vue.js"/>
+
+        <Grid ColumnSpacing="15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="TxtVersion" 
+                     Grid.Column="0" 
+                     Header="Versión" 
+                     PlaceholderText="Ej. 3.0"/>
+
+            <ComboBox x:Name="CmbTipo" 
+                      Grid.Column="1" 
+                      Header="Tipo"
+                      Foreground="{StaticResource BlackBrush}"
+                      FontFamily="{StaticResource LatoRegular}"
+                      FontSize="16"
+                      IsEditable="True" HorizontalAlignment="Stretch" SelectedIndex="0">
+                <x:String>Framework</x:String>
+                <x:String>Lenguaje</x:String>
+                <x:String>Librería</x:String>
+                <x:String>Servicio Cloud</x:String>
+            </ComboBox>
+        </Grid>
+
+        <TextBlock Text="Color Distintivo" FontWeight="Bold" Margin="0,5,0,0"/>
+        <ColorPicker x:Name="ColorPickerControl"
+                     ColorSpectrumShape="Box"
+                     Height="Auto"
+                     Width="Auto"
+                     IsMoreButtonVisible="False"
+                     IsColorSliderVisible="True"
+                     IsColorChannelTextInputVisible="False"
+                     IsHexInputVisible="False"
+                     IsAlphaEnabled="False"
+                     IsAlphaSliderVisible="False"
+                     IsAlphaTextInputVisible="False" />
+
+        <Button HorizontalAlignment="Stretch">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE896;"/>
+                <TextBlock Text="Subir Icono (.svg, .png)"/>
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,237 @@
+<Page
+    x:Class="AuthComponent.Admin.Pages.Plataformas.PlataformasIntPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:local="using:AuthComponent.Admin.Pages.Plataformas"
+    xmlns:controls="using:AuthComponent.Admin.Controls"
+    xmlns:models="using:AuthComponent.Shared.DTOs"
+    mc:Ignorable="d">
+
+    <Grid Padding="30,25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <controls:Header Grid.Row="0" ViewModel="{x:Bind ViewModel.HeaderVM, Mode=TwoWay}" />
+
+        <TabView x:Name="MainTabView"
+                 Grid.Row="1"
+                 IsAddTabButtonVisible="True"
+                 AddTabButtonClick="MainTabView_AddTabButtonClick"
+                 TabCloseRequested="MainTabView_TabCloseRequested">
+
+            <TabView.TabItems>
+                <TabViewItem Header="Listado de plataformas" 
+                             IsClosable="False"
+                             Tag="Home">
+                    <TabViewItem.IconSource>
+                        <FontIconSource Glyph="&#xEA42;" />
+                    </TabViewItem.IconSource>
+
+                    <Grid Padding="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!--Busqueda & Filtros-->
+                        <StackPanel Grid.Row="0" 
+                                    Orientation="Horizontal" 
+                                    Spacing="10" 
+                                    Margin="0,0,0,15">
+
+                            <AutoSuggestBox PlaceholderText="Buscar por nombre, sigla o responsable" 
+                                            Width="300" 
+                                            QueryIcon="Find"
+                                            Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}"/>
+
+                            <ComboBox PlaceholderText="Ambiente" Width="150"
+                                      ItemsSource="{x:Bind ViewModel.Ambientes}"
+                                      SelectedItem="{x:Bind ViewModel.SelectedAmbiente, Mode=TwoWay}"
+                                      DisplayMemberPath="Key"/>
+
+                            <ComboBox PlaceholderText="Lenguaje" Width="150"
+                                      ItemsSource="{x:Bind ViewModel.Lenguajes}"
+                                      SelectedItem="{x:Bind ViewModel.SelectedLenguaje, Mode=TwoWay}"
+                                      DisplayMemberPath="Key"/>
+
+                            <ComboBox PlaceholderText="Estatus" Width="150"
+                                      ItemsSource="{x:Bind ViewModel.Estatus}"
+                                      SelectedItem="{x:Bind ViewModel.SelectedEstatus, Mode=TwoWay}"
+                                      DisplayMemberPath="Key"/>
+
+                            <Button ToolTipService.ToolTip="Limpiar Filtros" 
+                                    Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                                    CornerRadius="5"
+                                    Padding="8">
+                                <FontIcon Glyph="&#xED60;" FontSize="15" Foreground="{StaticResource BlackBrush}"/>
+                            </Button>
+
+                        </StackPanel>
+                            
+                        <!--Mensaje de Sin Busqueda-->
+                        <StackPanel Grid.Row="1" 
+                                    VerticalAlignment="Center" 
+                                    HorizontalAlignment="Center"
+                                    Visibility="{x:Bind local:PlataformasIntPage.InvertBoolToVis(ViewModel.HasRecords), Mode=OneWay}"
+                                    Margin="0,20"
+                                    Translation="0,0,8">
+
+                            <FontIcon Glyph="&#xE721;" FontSize="40" Foreground="{StaticResource DarkGrayColor}"/>
+                            <TextBlock Text="No se encontraron plataformas" 
+                                       FontSize="18" 
+                                       FontWeight="SemiBold"
+                                       Foreground="{ThemeResource BlackBrush}"
+                                       Margin="0,20,0,5"/>
+                            <TextBlock Text="Intenta ajustar los filtros de b&#250;squeda."
+                                       HorizontalAlignment="Center"
+                                       FontSize="14" 
+                                       Foreground="{StaticResource GrayColor}" Margin="0"/>
+                        </StackPanel>
+                        
+                        <!--Lista-->
+                        <Grid Grid.Row="1"
+                              Visibility="{x:Bind local:PlataformasIntPage.BoolToVis(ViewModel.HasRecords), Mode=OneWay}"
+                              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                              CornerRadius="8"
+                              BorderBrush="{ThemeResource BorderColor}"
+                              BorderThickness="1"
+                              Padding="10"
+                              Translation="0,0,8">
+
+                            <Grid.Shadow>
+                                <ThemeShadow/>
+                            </Grid.Shadow>
+
+                            <ListView ItemsSource="{x:Bind ViewModel.Plataformas, Mode=OneWay}"
+                                      SelectionMode="None"
+                                      IsItemClickEnabled="True"
+                                      ItemClick="ListView_ItemClick">
+
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="ListViewItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Margin" Value="0,10,0,10"/>
+                                        <Setter Property="Padding" Value="15,12"/>
+                                        <Setter Property="BorderBrush" Value="{ThemeResource BorderColor}"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListViewItem">
+                                                    <ContentPresenter />
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:PlataformasDto">
+                                        <StackPanel>
+                                            <Grid ColumnSpacing="15">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="110"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="*" MaxWidth="350"/>
+                                                    <ColumnDefinition Width="*" MaxWidth="250"/>
+                                                    <ColumnDefinition Width="*" MaxWidth="250"/>
+                                                    <ColumnDefinition Width="100"/>
+                                                    <ColumnDefinition Width="100"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                    <TextBlock Text="Ambiente(s)" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}" FontFamily="{StaticResource LatoLight}"/>
+
+                                                    <ComboBox x:Name="CmbAmbientes"
+                                                              ItemsSource="{x:Bind Ambientes}"
+                                                              DisplayMemberPath="Ambiente"
+                                                              SelectedIndex="0"
+                                                              IsEnabled="{x:Bind local:PlataformasIntPage.IsMultiAmbiente((models:PlataformasDto))}"
+                                                              Loaded="CmbAmbientes_Loaded"
+                                                              BorderThickness="0"
+                                                              Background="Transparent"
+                                                              Padding="5,0,0,0"
+                                                              Margin="-5,0,0,0"
+                                                              MinWidth="90"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="Plataforma" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{x:Bind Nombre}" FontSize="15" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <TextBlock Text="Dominio" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{Binding SelectedItem.Dominio, ElementName=CmbAmbientes, TargetNullValue='-'}" 
+                                                                FontSize="15" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                                    <TextBlock Text="Servidor" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{Binding SelectedItem.IpServidor, ElementName=CmbAmbientes, TargetNullValue='-'}" 
+                                                               FontSize="15" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                                                    <TextBlock Text="Base de datos" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{Binding SelectedItem.IpBaseDatos, ElementName=CmbAmbientes, TargetNullValue='-'}" 
+                                                               FontSize="15" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="5" VerticalAlignment="Center">
+                                                    <TextBlock Text="Estatus" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{Binding SelectedItem.Estatus, ElementName=CmbAmbientes, TargetNullValue='-'}" 
+                                                               TextTrimming="CharacterEllipsis" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="6" VerticalAlignment="Center">
+                                                    <TextBlock Text="Lenguajes" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{StaticResource GrayColor}"/>
+                                                    <TextBlock Text="{x:Bind Lenguajes}" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource BlackBrush}" FontFamily="{StaticResource LatoLight}"/>
+                                                </StackPanel>
+
+                                            </Grid>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2"
+                                    Visibility="{x:Bind local:PlataformasIntPage.BoolToVis(ViewModel.HasRecords), Mode=OneWay}"
+                                    Orientation="Horizontal" 
+                                    HorizontalAlignment="Center" 
+                                    Spacing="10" 
+                                    Margin="0,15,0,0">
+                            <Button Command="{x:Bind ViewModel.PreviousPageCommand}" 
+                                    CornerRadius="5"
+                                    BorderBrush="{StaticResource BlackBrush}"
+                                    Padding="8">
+                                <FontIcon Glyph="&#xE973;" FontSize="14" Foreground="{StaticResource BlackBrush}"></FontIcon>
+                            </Button>
+                            <TextBlock VerticalAlignment="Center" 
+                                       Foreground="{ThemeResource BlackBrush}" 
+                                       FontFamily="{StaticResource LatoRegular}"
+                                       FontSize="16"
+                                       FontWeight="Medium">
+                                <Run Text="{x:Bind ViewModel.CurrentPage, Mode=OneWay}" FontWeight="Bold" Foreground="{ThemeResource GuindaBrush}"/>
+                                <Run Text="de"/>
+                                <Run Text="{x:Bind ViewModel.TotalPages, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Button Command="{x:Bind ViewModel.NextPageCommand}"
+                                    CornerRadius="5"
+                                    BorderBrush="{StaticResource BlackBrush}"
+                                    Padding="8">
+                                <FontIcon Glyph="&#xE974;" FontSize="14" Foreground="{StaticResource BlackBrush}"></FontIcon>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                </TabViewItem>
+            </TabView.TabItems>
+        </TabView>
+    </Grid>
+</Page>

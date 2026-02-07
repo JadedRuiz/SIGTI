@@ -1,8 +1,10 @@
 {
   "profiles": {
-    "Windows Machine": {
-      "commandName": "Project",
-      "nativeDebugging": false
+    "AuthComponent.Admin (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "AuthComponent.Admin (Unpackaged)": {
+      "commandName": "Project"
     }
   }
 }

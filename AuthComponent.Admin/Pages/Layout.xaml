@@ -1,0 +1,66 @@
+<Page
+    x:Class="AuthComponent.Admin.Pages.Layout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:AuthComponent.Admin.Pages"
+    xmlns:uc="using:AuthComponent.Admin.Controls" 
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+    
+    <Page.Resources>
+        <ThemeShadow x:Key="DrawerShadow"/>
+    </Page.Resources>
+
+    <Grid>
+        <NavigationView x:Name="NavigationMenu" 
+                        Background="#F3F3F3"
+                        IsPaneToggleButtonVisible="False"
+                        IsBackButtonVisible="Collapsed"
+                        SelectionChanged="NavigationMenu_SelectionChanged">
+
+            <NavigationView.Resources>
+                <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource GuindaColor}" />
+            </NavigationView.Resources>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Inicio" Tag="HomePage">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;" FontFamily="{StaticResource SymbolThemeFontFamily}"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <SplitView x:Name="GlobalDrawerSplitView"
+                       Background="White"
+                       PanePlacement="Right"
+                       DisplayMode="Overlay"
+                       OpenPaneLength="548" 
+                       IsPaneOpen="False">
+
+                <SplitView.PaneBackground>
+                    <SolidColorBrush Color="Transparent" />
+                </SplitView.PaneBackground>
+
+                <SplitView.Pane>
+                    <Grid>
+                        <Grid Width="500" 
+                              HorizontalAlignment="Right"
+                              Translation="0,0,32" 
+                              Shadow="{StaticResource DrawerShadow}"
+                              BorderThickness="0">
+
+                            <uc:UiForm x:Name="MainDrawer"        
+                                       CloseRequested="MainDrawer_CloseRequested"
+                                       Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"/>
+                        </Grid>
+                    </Grid>
+                </SplitView.Pane>
+
+                <SplitView.Content>
+                    <Frame x:Name="contentPage" Navigated="contentPage_Navigated" Background="White" />
+                </SplitView.Content>
+            </SplitView>
+        </NavigationView>
+    </Grid>
+</Page>
