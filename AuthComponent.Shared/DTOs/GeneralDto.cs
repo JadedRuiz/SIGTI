@@ -1,5 +1,5 @@
 ﻿using AuthComponent.Shared.Constants;
-using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 namespace AuthComponent.Shared.DTOs
 {
@@ -42,7 +42,7 @@ namespace AuthComponent.Shared.DTOs
     public class CatResult
     {
         public string Catalogo { get; set; } = string.Empty;
-        public List<ComboBox>? Data { get; set; } = new();
+        public List<ComboBox<int>>? Data { get; set; } = new();
     }
 
     public class CatResult<T>
@@ -51,10 +51,17 @@ namespace AuthComponent.Shared.DTOs
         public List<T>? Data { get; set; } = new();
     }
 
-    public class ComboBox
+    public class ComboBox<T>
     {
-        public int Value { get; set; }
+        public T Value { get; set; }
         public string Key { get; set; } = string.Empty;
+        public string? HexColor { get; set; }
+
+        [JsonIgnore]
+        public string Tipo { get; set; }
+
+        [JsonIgnore]
+        public bool Activo { get; set; } = true;
     }
 
 }

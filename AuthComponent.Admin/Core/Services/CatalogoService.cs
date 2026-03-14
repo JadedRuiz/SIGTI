@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
+using System;
+using System.Collections.ObjectModel;
+using AuthComponent.Shared.Constants;
 
 namespace AuthComponent.Admin.Core.Services
 {
@@ -16,62 +19,68 @@ namespace AuthComponent.Admin.Core.Services
             _httpClient = httpClient;
         }
 
-        public async Task<List<ComboBox>?> GetCatalogoComboAsync(string catalogo)
+        public async Task<CatalogoResponseDto?> GetCatalogoAsync(CatalogosRequestDto requestDto)
         {
             try
             {
-                var response = await _httpClient.GetAsync($"Catalogo/Combo{catalogo}");
-                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<CatResult>>();
+                var response = await _httpClient.PostAsJsonAsync("Catalogo/ObtenerCatalogo", requestDto);
+                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<CatalogoResponseDto>>();
 
-                if(response.IsSuccessStatusCode && result != null && result.Success)
+                if (response != null && response.IsSuccessStatusCode)
                 {
-                    return result?.Data?.Data;
+                    if (result != null && result.Success)
+                        return result.Data;
                 }
-                
                 return null;
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        public async Task<GeneralResponse<string>> SaveCatalogoAsync(CatalogoRequestDto requestDto)
+        {
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync("Catalogo/GuardarCatalogo", requestDto);
+                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<string>>();
+
+                if (response != null && response.IsSuccessStatusCode)
+                {
+                    if(result != null)
+                    {
+                        return result;
+                    }
+                }
+                return GeneralResponse<string>.Failure(DiccionarioMensajes.GE.BDError);
             } catch
             {
-                throw;
-            }
+                return GeneralResponse<string>.Failure(DiccionarioMensajes.GE.ServerError);
+            }            
         }
 
-        public async Task<List<LenguajeDto>?> GetCatLenguajesAsync()
+        public async Task<GeneralResponse<object>> GetCatalogoComboAsync(string catalogo, string? tipo = null)
         {
             try
             {
-                var response = await _httpClient.GetAsync("Catalogo/CatLenguajes");
-                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<CatResult<LenguajeDto>>>();
+                var tipoUrl = string.IsNullOrEmpty(tipo) ? "" : $"/{tipo}";
+                var url = $"Catalogo/{catalogo}{tipoUrl}";
+                var response = await _httpClient.GetAsync(url);
+                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<object>>();
 
-                if (response.IsSuccessStatusCode && result != null && result.Success)
+                if (response != null && response.IsSuccessStatusCode)
                 {
-                    return result?.Data?.Data;
+                    if (result != null)
+                    {
+                        return result;
+                    }
                 }
-
-                return null;
+                return GeneralResponse<object>.Failure(DiccionarioMensajes.GE.BDError);
             }
             catch
             {
-                throw;
-            }
-        }
-
-        public async Task<LenguajeDto> NuevoLenguaje(NuevoLenguajeRequest request)
-        {
-            try
-            {
-                var response = await _httpClient.PostAsJsonAsync("Catalogo/NuevoLenguaje", request);
-                var result = await response.Content.ReadFromJsonAsync<GeneralResponse<LenguajeDto>>();
-
-                if (response.IsSuccessStatusCode && result != null && result.Success)
-                {
-                    return result.Data;
-                }
-
-                return null;
-            }
-            catch
-            {
-                throw;
+                return GeneralResponse<object>.Failure(DiccionarioMensajes.GE.ServerError);
             }
         }
     }

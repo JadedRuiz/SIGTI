@@ -18,14 +18,21 @@
     <None Remove="Assets\Fonts\Lato-Bold.ttf" />
     <None Remove="Assets\Fonts\Lato-Light.ttf" />
     <None Remove="Assets\Fonts\Lato-Regular.ttf" />
+    <None Remove="Assets\Icons\catalogo_ambiente.png" />
+    <None Remove="Assets\Icons\catalogo_dependencias.png" />
+    <None Remove="Assets\Icons\catalogo_doblefactor.png" />
+    <None Remove="Assets\Icons\catalogo_estatus.png" />
+    <None Remove="Assets\Icons\catalogo_tecnologias.png" />
     <None Remove="Assets\Icons\plataforma_auth_ico.png" />
     <None Remove="Assets\Icons\plataforma_int_ico.png" />
     <None Remove="Assets\Images\ico-yucatan.png" />
     <None Remove="Assets\Images\Logo-horizontal-colores.png" />
-    <None Remove="Controls\AddTecnologiaControl.xaml" />
     <None Remove="Controls\Header.xaml" />
     <None Remove="Controls\SectionHeader.xaml" />
     <None Remove="Controls\UiForm.xaml" />
+    <None Remove="Pages\Catalogos\CatalogosPage.xaml" />
+    <None Remove="Pages\Catalogos\CatalogoViewPage.xaml" />
+    <None Remove="Pages\Forms\CatalogoForm.xaml" />
     <None Remove="Pages\Forms\NuevaPlataforma.xaml" />
     <None Remove="Pages\HomePage.xaml" />
     <None Remove="Pages\Layout.xaml" />
@@ -96,7 +103,16 @@
     <Page Update="Pages\Forms\NuevaPlataforma.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Update="Controls\AddTecnologiaControl.xaml">
+    <Page Update="Controls\UiModal.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Pages\Catalogos\CatalogosPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Pages\Catalogos\CatalogoViewPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Pages\Forms\CatalogoForm.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <None Update="Settings\appsettings.json">

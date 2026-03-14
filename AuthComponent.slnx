@@ -1,4 +1,8 @@
 <Solution>
+  <Project Path="AuthComponent.Admin/AuthComponent.Admin.csproj">
+    <Platform Project="x64" />
+    <Deploy />
+  </Project>
   <Project Path="AuthComponent.Api/AuthComponent.Api.csproj" />
   <Project Path="AuthComponent.Core/AuthComponent.Core.csproj" />
   <Project Path="AuthComponent.Shared/AuthComponent.Shared.csproj" />

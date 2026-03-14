@@ -1,5 +1,6 @@
 using AuthComponent.Admin.Core.Guard;
 using AuthComponent.Admin.Core.Interfaces;
+using AuthComponent.Admin.Pages.Catalogos;
 using AuthComponent.Admin.Pages.Plataformas;
 using AuthComponent.Shared.DTOs;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +35,7 @@ namespace AuthComponent.Admin.Pages
 
                 if (contentPage.CurrentSourcePageType != pageType)
                 {
-                    contentPage.Navigate(pageType, null, new DrillInNavigationTransitionInfo());
+                    contentPage.Navigate(pageType, tag, new DrillInNavigationTransitionInfo());
                 }
 
                 NavigationMenu.SelectedItem = itemToSelect;
@@ -85,7 +86,8 @@ namespace AuthComponent.Admin.Pages
         #region [Métodos privados]
         private async void Layout_Loaded(object sender, RoutedEventArgs e)
         {
-            var userService = (App.Current as App).Services.GetRequiredService<IUserService>();
+            var app = (App)Application.Current;
+            var userService = app.Services.GetRequiredService<IUserService>();
 
             var userProfile = await userService.GetUserProfileAsync();
 
@@ -162,6 +164,12 @@ namespace AuthComponent.Admin.Pages
                 "InicioPage" => typeof(InicioPage),
                 "PlataformasPage" => typeof(PlataformasPage),
                 "PlataformasIntPage" => typeof(PlataformasIntPage),
+                "CatalogosPage" => typeof(CatalogosPage),
+                "AmbientesPage" => typeof(CatalogoViewPage),
+                "DependenciasPage" => typeof(CatalogoViewPage),
+                "EstatusPage" => typeof(CatalogoViewPage),
+                "DobleFactorPage" => typeof(CatalogoViewPage),
+                "TecnologiasPage" => typeof(CatalogoViewPage),
                 // "UsuariosPage" => typeof(UsuariosPage),
                 _ => typeof(InicioPage)
             };
@@ -178,9 +186,9 @@ namespace AuthComponent.Admin.Pages
 
                 Type pageType = GetPageType(tag);
 
-                if (contentPage.CurrentSourcePageType != pageType)
+                if (contentPage.CurrentSourcePageType == null || contentPage.CurrentSourcePageType.Name != tag)
                 {
-                    contentPage.Navigate(pageType, null, args.RecommendedNavigationTransitionInfo);
+                    contentPage.Navigate(pageType, tag, args.RecommendedNavigationTransitionInfo);
                 }
             }
         }

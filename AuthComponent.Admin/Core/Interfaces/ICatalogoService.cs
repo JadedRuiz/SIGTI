@@ -1,13 +1,12 @@
 ﻿using AuthComponent.Shared.DTOs;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace AuthComponent.Admin.Core.Interfaces
 {
     public interface ICatalogoService
     {
-        public Task<List<ComboBox>?> GetCatalogoComboAsync(string catalogo);
-        public Task<List<LenguajeDto>?> GetCatLenguajesAsync();
-        public Task<LenguajeDto> NuevoLenguaje(NuevoLenguajeRequest request);
+        public Task<CatalogoResponseDto> GetCatalogoAsync(CatalogosRequestDto requestDto);
+        public Task<GeneralResponse<string>> SaveCatalogoAsync(CatalogoRequestDto requestDto);
+        public Task<GeneralResponse<object>> GetCatalogoComboAsync(string catalogo, string? tipo = null);
     }
 }

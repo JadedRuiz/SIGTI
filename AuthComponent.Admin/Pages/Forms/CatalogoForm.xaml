@@ -1,0 +1,249 @@
+<Page
+    x:Class="AuthComponent.Admin.Pages.Forms.CatalogoForm"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="using:AuthComponent.Admin.Controls"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <Grid RowSpacing="15">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- IMAGE -->
+            <Border Grid.Row="0"
+                    x:Name="ImageContent"                    
+                    CornerRadius="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- preview -->
+                    <Image Grid.Column="0"
+                           VerticalAlignment="Center"
+                           x:Name="PreviewImage"
+                           Stretch="Uniform"
+                           Source="https://upload.wikimedia.org/wikipedia/commons/2/27/PHP-logo.svg"/>
+
+
+                    <!-- path -->
+                    <TextBox x:Name="PathImage"
+                             Grid.Column="1"
+                             Header="Imagen"
+                             IsReadOnly="True"
+                             PlaceholderText="Selecciona una imagen"
+                             Foreground="{StaticResource DarkGrayColor}" 
+                             FontFamily="{StaticResource LatoRegular}" 
+                             FontWeight="Normal" 
+                             FontSize="16"/>
+
+                    <!-- botones -->
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Bottom">
+
+                        <!-- abrir explorer -->
+                        <Button Click="OpenLocalImage_Click"
+                                ToolTipService.ToolTip="Buscar en tu dispositivo">
+                            <FontIcon Glyph="&#xE8B7;"/>
+                        </Button>
+
+                        <!-- abrir gestor del servidor -->
+                        <Button Click="OpenServerExplorer_Click"
+                                ToolTipService.ToolTip="Explorador de archivos del servidor">
+                            <FontIcon Glyph="&#xEC50;"/>
+                        </Button>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+
+            <!-- CLAVE / SIGLA / TIPO + NOMBRE -->
+            <Grid Grid.Row="1" ColumnSpacing="10">
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <ComboBox x:Name="ComboTipo"
+                          Header="Tipo"
+                          Grid.Column="0"
+                          PlaceholderText="Tipo"
+                          ItemsSource="{x:Bind listaTipos}"
+                          DisplayMemberPath="Key"
+                          SelectedValuePath="Value"
+                          SelectedValue="{x:Bind SelectedTipo, Mode=TwoWay}" 
+                          Foreground="{StaticResource DarkGrayColor}" 
+                          FontFamily="{StaticResource LatoRegular}" 
+                          FontWeight="Normal" 
+                          FontSize="16"/>
+
+                <TextBox x:Name="SiglasInput"
+                         Header="Siglas"
+                         Grid.Column="0" 
+                          Foreground="{StaticResource DarkGrayColor}" 
+                          FontFamily="{StaticResource LatoRegular}" 
+                          FontWeight="Normal" 
+                          FontSize="16"/>
+
+                <TextBox x:Name="ClaveInput"
+                         Header="Clave"
+                         Grid.Column="0" 
+                          Foreground="{StaticResource DarkGrayColor}" 
+                          FontFamily="{StaticResource LatoRegular}" 
+                          FontWeight="Normal" 
+                          FontSize="16"/>
+
+                <TextBox x:Name="NombreInput"
+                         Grid.Column="1"
+                         Header="Nombre"
+                         PlaceholderText="Ingrese el nombre" 
+                         Foreground="{StaticResource DarkGrayColor}" 
+                         FontFamily="{StaticResource LatoRegular}" 
+                         FontWeight="Normal" 
+                         FontSize="16"/>
+            </Grid>
+
+
+            <StackPanel Grid.Row="2"
+                        Orientation="Vertical"
+                        Spacing="10">
+
+                <!-- DESCRIPCIÓN -->
+                <TextBox x:Name="DescripcionInput"
+                     Header="Descripción"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     MinHeight="80"
+                     Foreground="{StaticResource DarkGrayColor}" 
+                     FontFamily="{StaticResource LatoRegular}" 
+                     FontWeight="Normal" 
+                     FontSize="16"/>
+                
+                <!--COLOR PICKER-->
+                <StackPanel Spacing="8" x:Name="HexColorContent">
+                    <TextBlock Text="Color"
+                               Foreground="{StaticResource DarkGrayColor}" 
+                               FontFamily="{StaticResource LatoRegular}" 
+                               FontWeight="Normal" 
+                               FontSize="16"/>
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="BtnColorSelector" 
+                                Padding="0" 
+                                CornerRadius="20" 
+                                Width="40" 
+                                Height="40" 
+                                BorderThickness="2">
+                            <Button.Resources>
+                                <SolidColorBrush x:Name="PreviewBrushPointer" x:Key="ButtonBackgroundPointerOver" Color="#444444" Opacity="0.80"/>
+                                <SolidColorBrush x:Name="PreviewBrushPressed" x:Key="ButtonBackgroundPressed" Color="#444444" Opacity="0.80" />
+                            </Button.Resources>
+                            <Button.Background>
+                                <SolidColorBrush x:Name="PreviewBrush" Color="#444444"/>
+                            </Button.Background>
+                            <Button.Flyout>
+                                <Flyout Placement="Bottom">
+                                    <StackPanel>
+                                        <ColorPicker x:Name="ColorPickerControl"
+                                                     ColorSpectrumShape="Ring"
+                                                     IsAlphaEnabled="False"
+                                                     IsMoreButtonVisible="False"
+                                                     ColorChanged="ColorPickerControl_ColorChanged"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+
+                        <TextBox x:Name="TxtHex" 
+                                 Grid.Column="1" 
+                                 VerticalAlignment="Center" 
+                                 PlaceholderText="#HEX" 
+                                 MaxLength="7" 
+                                 TextChanging="TxtHex_TextChanging"/>
+                    </Grid>
+                </StackPanel>
+
+                <!-- VERSION -->
+                <TextBox x:Name="VersionInput"
+                         Header="Versión"
+                         Foreground="{StaticResource DarkGrayColor}" 
+                         FontFamily="{StaticResource LatoRegular}" 
+                         FontWeight="Normal" 
+                         FontSize="16"/>
+
+                <!-- ACTIVO -->
+                <Grid HorizontalAlignment="Stretch">
+                    <TextBlock Text="Habilitado" VerticalAlignment="Center" />
+                    <ToggleSwitch x:Name="ActivoInput"
+                                  OnContent="Si"
+                                  OffContent="No"
+                                  HorizontalAlignment="Right"
+                                  MinWidth="0" />
+
+                </Grid>
+                
+            </StackPanel>
+
+
+            <!-- BOTON & ALERT -->
+            <StackPanel Grid.Row="3"
+                  Orientation="Vertical"
+                  Spacing="-10"
+                  HorizontalAlignment="Stretch">
+                <controls:UiAlert x:Name="Alert"                            
+                                  Variant="Error" 
+                                  IsOpen="False" 
+                                  Message="Error de conexión"/>
+                <Button x:Name="BtnSave"
+                        HorizontalAlignment="Stretch"
+                        Background="{ThemeResource SuccessColor}"
+                        Foreground="White"
+                        Padding="40,10"
+                        CornerRadius="{StaticResource BorderRadius}"
+                        Click="Guardar_Click">
+                    <StackPanel Orientation="Horizontal" 
+                                Spacing="10"
+                                HorizontalAlignment="Center">
+                        <ProgressRing x:Name="LoadingRing"
+                                      Background="White"
+                                      Width="18"
+                                      Height="18"
+                                      Visibility="Collapsed"
+                                      IsActive="False"/>
+                        <TextBlock x:Name="BtnText"
+                                   Text="Guardar"
+                                   FontWeight="Bold"/>
+                    </StackPanel>
+
+                    <Button.Resources>
+                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{ThemeResource SuccessColor}" Opacity="0.80"/>
+                        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
+                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{ThemeResource SuccessColor}" />
+                        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{ThemeResource SuccessColor}" Opacity=".50"/>
+                        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="White" />
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

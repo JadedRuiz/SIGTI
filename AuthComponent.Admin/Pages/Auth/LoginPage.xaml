@@ -146,7 +146,7 @@
                                 HorizontalAlignment="Stretch" 
                                 Foreground="White"
                                 Background="{ThemeResource SuccessColor}"
-                                CornerRadius="12.8"
+                                CornerRadius="{StaticResource BorderRadius}"
                                 Height="40">
                             
                             <StackPanel Orientation="Horizontal" Spacing="8">

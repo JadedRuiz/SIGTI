@@ -9,5 +9,17 @@ namespace AuthComponent.Shared.Clases
             [Description("RUPAY")]
             Rupay=0
         }
+
+        public enum TipoTecnologia
+        {
+            [Description("Lenguaje")]
+            L,
+
+            [Description("Servidor")]
+            SV,
+
+            [Description("Base de Datos")]
+            BD
+        }
     }
 }

@@ -57,37 +57,5 @@
                       Padding="24">
             <Frame Content="{x:Bind DrawerContent, Mode=OneWay}"/>
         </ScrollViewer>
-
-        <Grid Grid.Row="2"
-              Padding="10"
-              BorderBrush="{StaticResource BorderColor}"
-              BorderThickness="0,1,0,0">
-            <Button Padding="20, 9"
-                    BorderThickness="0"
-                    Background="{StaticResource SuccessColor}"
-                    CornerRadius="5"
-                    Foreground="White"
-                    HorizontalAlignment="Right">
-                <Button.Resources>
-                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{ThemeResource SuccessColor}" Opacity="0.80"/>
-                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
-                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
-                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{ThemeResource SuccessColor}" />
-                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{ThemeResource SuccessColor}" Opacity=".50"/>
-                    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="White" />
-                </Button.Resources>
-                
-                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                    <FontIcon Glyph="&#xE74E;" 
-                              FontSize="16"
-                              Height="16"
-                              VerticalAlignment="Center"/>
-                    <TextBlock Text="Guardar"
-                               VerticalAlignment="Center"
-                               FontFamily="{StaticResource LatoRegular}"
-                               FontSize="16"/>
-                </StackPanel>
-            </Button>
-        </Grid>
     </Grid>
 </UserControl>

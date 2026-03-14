@@ -22,10 +22,14 @@ namespace AuthComponent.Admin.Core.Guard
                 App.MainWindowInstance.DispatcherQueue.TryEnqueue(() =>
                 {
                     App.MainWindowInstance.NavigateToLogin();
+
                 });
             }
 
             return response;
+
         }
+
     }
+
 }

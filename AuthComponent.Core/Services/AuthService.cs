@@ -2,7 +2,8 @@
 using AuthComponent.Core.Interfaces;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
-using AuthComponent.Shared.Models;
+using AuthComponent.Shared.Models.Informacion;
+using AuthComponent.Shared.Models.Seguridad;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
@@ -22,7 +23,7 @@ namespace AuthComponent.Core.Services
         {
             // 1. Recuperamos la plataforma Y sus relaciones
             var plataforma = await context.Plataformas
-                .Include(p => p.RelacionesPlatsAuth)
+                .Include(p => p.PlataformasAuth)
                 .ThenInclude(r => r.PlataformaAuth)
                 .FirstOrDefaultAsync(p => p.AppKey == request.AppKey);
 
@@ -30,7 +31,7 @@ namespace AuthComponent.Core.Services
                 return GeneralResponse<LoginDto>.Failure(DiccionarioMensajes.AUTH.PlataformaNoExiste);
 
             // 2. Buscamos la configuración específica para este tipo de login
-            var relacionAuth = plataforma.RelacionesPlatsAuth?
+            var relacionAuth = plataforma.PlataformasAuth?
                 .FirstOrDefault(r => r.PlataformaAuthId == request.PlatAuthId && r.Activa);
 
             if (relacionAuth == null || relacionAuth.PlataformaAuth == null)
@@ -91,7 +92,7 @@ namespace AuthComponent.Core.Services
             return await context.Plataformas
                 .AsNoTracking()
                 .AnyAsync(p => p.AppKey == appKey &&
-                               p.RelacionesPlatsAuth!.Any(r => r.PlataformaAuthId == platAuthId && r.Activa));
+                               p.PlataformasAuth!.Any(r => r.PlataformaAuthId == platAuthId && r.Activa));
         }
 
         // ==========================================
@@ -156,7 +157,7 @@ namespace AuthComponent.Core.Services
 
         private bool VerificarPassword(string password, string currentPassword)
         {
-            return password == currentPassword;
+            return BCrypt.Net.BCrypt.Verify(password, currentPassword);
         }
     }
 }

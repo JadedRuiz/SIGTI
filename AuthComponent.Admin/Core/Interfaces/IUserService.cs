@@ -9,7 +9,7 @@ namespace AuthComponent.Admin.Core.Interfaces
 {
     public interface IUserService
     {
-        public Task<UserInfoDto?> GetUserProfileAsync();
+        public Task<UserDto?> GetUserProfileAsync();
         
     }
 }

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AuthComponent.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/v1/[controller]")]
     public class CatalogoController(
@@ -13,74 +14,47 @@ namespace AuthComponent.Api.Controllers
             ILogger<CatalogoController> loggger
     ) : ControllerBase
     {
-        [HttpGet("Ambientes")]
-        public async Task<ActionResult<GeneralResponse<CatResult>>> Ambientes()
+        [HttpPost("ObtenerCatalogo")]
+        public async Task<ActionResult<GeneralResponse<CatalogoResponseDto>>> GetCatologo([FromBody] CatalogosRequestDto requestDto)
         {
             try
             {
-                return await catalogoService.GetAmbientesAsync();
+                return await catalogoService.GetCatalogoAsync(requestDto);
+            }
+            catch (Exception ex)
+            {
+                loggger.LogError(ex, "[CatalogoController:ObtenerCatalogo");
+                return StatusCode(500, GeneralResponse<CatalogoResponseDto>.Failure(DiccionarioMensajes.GE.ServerError));
+            }
+        }
+
+        [HttpPost("GuardarCatalogo")]
+        public async Task<ActionResult<GeneralResponse<string>>> SaveCatalogo([FromBody] CatalogoRequestDto requestDto)
+        {
+            try
+            {
+                return await catalogoService.SaveCatalogoAsync(requestDto);
+            }
+            catch (Exception ex)
+            {
+                loggger.LogError(ex, "[CatalogoController:SaveCatalogo");
+                return StatusCode(500, GeneralResponse<string>.Failure(DiccionarioMensajes.GE.ServerError));
+            }
+        }
+
+        [HttpGet("ObtenerCatalogoCombo/{catalogo}/{tipo?}")]
+        public async Task<ActionResult<GeneralResponse<object>>> GetCatalogoCombo(string catalogo, string? tipo = null)
+        {
+            try
+            {
+                return await catalogoService.GetCatalogoComboAsync(catalogo, tipo);
             }
             catch (Exception ex)
             {
                 loggger.LogError(ex, "[CatalogoController:Ambientes] Error");
-                return StatusCode(500, GeneralResponse<CatResult>.Failure(DiccionarioMensajes.GE.ServerError));
+                return StatusCode(500, GeneralResponse<object>.Failure(DiccionarioMensajes.GE.ServerError));
             }
         }
 
-        [HttpGet("EstatusPlat")]
-        public async Task<ActionResult<GeneralResponse<CatResult>>> EstatusPlat()
-        {
-            try
-            {
-                return await catalogoService.GetEstatusPlatAsync();
-            }
-            catch (Exception ex)
-            {
-                loggger.LogError(ex, "[CatalogoController:EstatusPlat] Error");
-                return StatusCode(500, GeneralResponse<CatResult>.Failure(DiccionarioMensajes.GE.ServerError));
-            }
-        }
-
-        [HttpGet("ComboLenguajes")]
-        public async Task<ActionResult<GeneralResponse<CatResult>>> ComboLenguajes()
-        {
-            try
-            {
-                return await catalogoService.GetComboLenguajesAsync();
-            }
-            catch (Exception ex)
-            {
-                loggger.LogError(ex, "[CatalogoController:ComboLenguajes] Error");
-                return StatusCode(500, GeneralResponse<CatResult>.Failure(DiccionarioMensajes.GE.ServerError));
-            }
-        }
-
-        [HttpGet("CatLenguajes")]
-        public async Task<ActionResult<GeneralResponse<CatResult<LenguajeDto>>>> CatLenguajes()
-        {
-            try
-            {
-                return await catalogoService.GetCatLenguajesAsync();
-            }
-            catch (Exception ex)
-            {
-                loggger.LogError(ex, "[CatalogoController:CatLenguajes] Error");
-                return StatusCode(500, GeneralResponse<CatResult>.Failure(DiccionarioMensajes.GE.ServerError));
-            }
-        }
-
-        [Authorize]
-        [HttpPost("NuevoLenguaje")]
-        public async Task<ActionResult<GeneralResponse<LenguajeDto>>> NuevoLenguaje([FromBody] NuevoLenguajeRequest request)
-        {
-            try
-            {
-                return await catalogoService.NuevoLenguaje(request);
-            } catch(Exception ex)
-            {
-                loggger.LogError(ex, "[CatalogoController:NuevoLenguaje] Error");
-                return StatusCode(500,GeneralResponse<LenguajeDto>.Failure(DiccionarioMensajes.GE.ServerError));
-            }
-        }
     }
 }

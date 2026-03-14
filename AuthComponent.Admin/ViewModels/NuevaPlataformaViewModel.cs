@@ -1,6 +1,5 @@
 ﻿using AuthComponent.Admin.Core.Interfaces;
 using AuthComponent.Shared.DTOs;
-using AuthComponent.Shared.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
@@ -43,12 +42,12 @@ namespace AuthComponent.Admin.ViewModels
         [ObservableProperty] private string _currentTipoBD = string.Empty;
         [ObservableProperty] private string _currentEstatus = string.Empty;
 
-        public ObservableCollection<ComboBox> CatalogoAmbientes { get; } = new();
+        public ObservableCollection<ComboBox<int>> CatalogoAmbientes { get; } = new();
 
         [ObservableProperty]
-        private ComboBox? _selectedAmbiente;
+        private ComboBox<int>? _selectedAmbiente;
 
-        partial void OnSelectedAmbienteChanged(ComboBox? oldValue, ComboBox? newValue)
+        partial void OnSelectedAmbienteChanged(ComboBox<int>? oldValue, ComboBox<int>? newValue)
         {
             if (oldValue != null) SaveEnvironmentData(oldValue.Value);
             if (newValue != null) LoadEnvironmentData(newValue.Value);
@@ -58,9 +57,9 @@ namespace AuthComponent.Admin.ViewModels
 
         #region Propiedades: Lenguajes
 
-        public ObservableCollection<LenguajeDto> CatalogoLenguajes { get; } = new();
-        public ObservableCollection<LenguajeDto> LenguajesSeleccionados { get; } = new();
-        public ObservableCollection<LenguajeDto> LenguajesSugeridos { get; } = new();
+        public ObservableCollection<ComboBox<int>> CatalogoLenguajes { get; } = new();
+        public ObservableCollection<CatalogosDto> LenguajesSeleccionados { get; } = new();
+        public ObservableCollection<ComboBox<int>> LenguajesSugeridos { get; } = new();
 
         [ObservableProperty]
         private string _lenguajeSearchText = string.Empty;
@@ -74,12 +73,12 @@ namespace AuthComponent.Admin.ViewModels
         {
             try
             {
-                var lenguajes = await _catalogoService.GetCatLenguajesAsync();
+                var lenguajes = await _catalogoService.GetCatalogoComboAsync("Tecnologias", "L");
 
-                if (lenguajes != null)
+                if (lenguajes.Success)
                 {
                     CatalogoLenguajes.Clear();
-                    foreach (var item in lenguajes)
+                    foreach (var item in lenguajes.Data as List<ComboBox<int>>)
                     {
                         CatalogoLenguajes.Add(item);
                     }
@@ -93,9 +92,9 @@ namespace AuthComponent.Admin.ViewModels
 
         private void CargarAmbientesLocales()
         {
-            CatalogoAmbientes.Add(new ComboBox { Value = 1, Key = "DESARROLLO" });
-            CatalogoAmbientes.Add(new ComboBox { Value = 2, Key = "QA" });
-            CatalogoAmbientes.Add(new ComboBox { Value = 3, Key = "PRODUCCION" });
+            CatalogoAmbientes.Add(new ComboBox<int> { Value = 1, Key = "DESARROLLO" });
+            CatalogoAmbientes.Add(new ComboBox<int> { Value = 2, Key = "QA" });
+            CatalogoAmbientes.Add(new ComboBox<int> { Value = 3, Key = "PRODUCCION" });
         }
 
         #endregion
@@ -141,11 +140,20 @@ namespace AuthComponent.Admin.ViewModels
         {
             LenguajesSugeridos.Clear();
 
-            if (string.IsNullOrWhiteSpace(query)) return;
+            var disponibles = CatalogoLenguajes
+                .Where(l => !LenguajesSeleccionados.Any(s => s.Id == l.Value));
 
-            var matches = CatalogoLenguajes
-                .Where(l => l.Nombre.Contains(query, StringComparison.OrdinalIgnoreCase) &&
-                           !LenguajesSeleccionados.Any(s => s.Id == l.Id));
+            IEnumerable<ComboBox<int>> matches;
+
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                matches = disponibles.Take(10);
+            }
+            else
+            {
+                matches = disponibles
+                    .Where(l => l.Key.Contains(query, StringComparison.OrdinalIgnoreCase));
+            }
 
             foreach (var item in matches)
             {
@@ -154,16 +162,17 @@ namespace AuthComponent.Admin.ViewModels
         }
 
         [RelayCommand]
-        private void AddLenguaje(LenguajeDto lenguaje)
+        internal void AddLenguaje(CatalogosDto lenguaje)
         {
             if (lenguaje != null && !LenguajesSeleccionados.Contains(lenguaje))
             {
                 LenguajesSeleccionados.Add(lenguaje);
+                LenguajeSearchText = "";
             }
         }
 
         [RelayCommand]
-        private void RemoveLenguaje(LenguajeDto lenguaje)
+        private void RemoveLenguaje(CatalogosDto lenguaje)
         {
             if (LenguajesSeleccionados.Contains(lenguaje))
             {

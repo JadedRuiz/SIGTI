@@ -3,6 +3,8 @@ using AuthComponent.Core.Interfaces;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
 using AuthComponent.Shared.Models;
+using AuthComponent.Shared.Models.Informacion;
+using AuthComponent.Shared.Models.Relacion;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Net;
@@ -37,7 +39,7 @@ namespace AuthComponent.Core.Services
                 // Filtro por Lenguaje
                 if (request.LenguajeId.HasValue)
                 {
-                    query = query.Where(p => p.Lenguajes.Any(l => l.Id == request.LenguajeId.Value));
+                    query = query.Where(p => p.Tecnologias.Any(l => l.Id == request.LenguajeId.Value));
                 }
 
                 // Filtro por Ambiente & su estatus
@@ -78,7 +80,7 @@ namespace AuthComponent.Core.Services
                     p.Nombre,
                     p.Siglas,
                     p.Activa,
-                    NombresLenguajes = p.Lenguajes.Select(l => l.Lenguaje.Nombre),
+                    NombresLenguajes = p.Tecnologias.Select(l => l.Tecnologia.Nombre),
                     DetallesAmbientes = p.DetalleAmbientes
                     .Where(a =>
                         (!request.AmbienteId.HasValue || a.AmbienteId == request.AmbienteId.Value) &&
@@ -131,7 +133,7 @@ namespace AuthComponent.Core.Services
                 
             } catch (Exception ex)
             {
-                    logger.LogError(ex, "[PlataformaService:GetPlataformasAsync] Error");
+                logger.LogError(ex, "[PlataformaService:GetPlataformasAsync] Error");
                 return GeneralResponse<PagedResult<PlataformasDto>>.Failure(DiccionarioMensajes.GE.BDError);
             }
         }
@@ -189,7 +191,7 @@ namespace AuthComponent.Core.Services
                     Descripcion = request.Descripcion.Trim()!,
                     AppKey = appKeyGenerado,
                     Activa = true,
-                    DetalleAmbientes = request.Ambientes?.Select(item => new Rel_Plataforma_Ambiente
+                    DetalleAmbientes = request.Ambientes?.Select(item => new Plataforma_Ambiente
                     {
                         AmbienteId = item.Id,
                         Dominio = item.Dominio.Trim(),
@@ -199,9 +201,9 @@ namespace AuthComponent.Core.Services
                         TipoBaseDatos = item.TipoBaseDatos.Trim(),
                         EstatusId = item.EstatusId
                     }).ToList() ?? new(),
-                    Lenguajes = request.Lenguajes?.Select(item => new Rel_Plataforma_Lenguaje
+                    Tecnologias = request.Lenguajes?.Select(item => new Plataforma_Tecnologia
                     {
-                        LenguajeId = item
+                        TecnologiaId = item
                     }).ToList() ?? new(),
 
                 };

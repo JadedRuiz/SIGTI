@@ -9,7 +9,7 @@
     xmlns:models="using:AuthComponent.Shared.DTOs"
     mc:Ignorable="d">
 
-    <Grid Padding="30,25">
+    <!--<Grid Padding="30,25">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -38,7 +38,7 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         
-                        <!--Busqueda & Filtros-->
+                        --><!--Busqueda & Filtros--><!--
                         <StackPanel Grid.Row="0" 
                                     Orientation="Horizontal" 
                                     Spacing="10" 
@@ -73,7 +73,7 @@
 
                         </StackPanel>
                             
-                        <!--Mensaje de Sin Busqueda-->
+                        --><!--Mensaje de Sin Busqueda--><!--
                         <StackPanel Grid.Row="1" 
                                     VerticalAlignment="Center" 
                                     HorizontalAlignment="Center"
@@ -93,7 +93,7 @@
                                        Foreground="{StaticResource GrayColor}" Margin="0"/>
                         </StackPanel>
                         
-                        <!--Lista-->
+                        --><!--Lista--><!--
                         <Grid Grid.Row="1"
                               Visibility="{x:Bind local:PlataformasIntPage.BoolToVis(ViewModel.HasRecords), Mode=OneWay}"
                               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -233,5 +233,5 @@
                 </TabViewItem>
             </TabView.TabItems>
         </TabView>
-    </Grid>
+    </Grid>-->
 </Page>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="AuthComponent.Admin.Controls.UiModal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:AuthComponent.Admin.Controls"
+    mc:Ignorable="d">
+
+    <Grid x:Name="Modal" 
+          Background="White" 
+          CornerRadius="18"
+          RowSpacing="15"
+          Padding="0,0,0,15"
+          MaxWidth="600" 
+          MinWidth="300">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="20,15" BorderBrush="{StaticResource BorderColor}" BorderThickness="0,0,0,1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>                
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Click="OnCloseClick"
+                    Background="Transparent"
+                    CornerRadius="5"
+                    Height="35"
+                    BorderBrush="{StaticResource BlackColor}"
+                    BorderThickness="1">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="{StaticResource BlackColor}" Opacity=".6" />
+                </Button.Resources>
+                <FontIcon Glyph="&#xE8BB;" FontSize="16" Foreground="{StaticResource BlackColor}"/>
+            </Button>
+
+            <TextBlock Grid.Column="0"
+                       Text="{x:Bind Title}"
+                       FontFamily="{StaticResource LatoBold}"
+                       Foreground="{StaticResource BlackBrush}"
+                       VerticalAlignment="Center"
+                       FontSize="22"
+                       FontWeight="Bold"/>
+        </Grid>
+        
+
+        <ScrollViewer Grid.Row="1"
+                      HorizontalAlignment="Left"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="0">
+            <ContentPresenter Content="{x:Bind ContentModal, Mode=OneWay}"
+                              Background="White"
+                              Margin="20,0"/>
+        </ScrollViewer>
+
+    </Grid>
+</UserControl>

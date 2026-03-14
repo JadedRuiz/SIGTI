@@ -33,18 +33,18 @@ namespace AuthComponent.Admin.ViewModels
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ClearFiltersCommand))]
-        private ComboBox? _selectedAmbiente;
-        partial void OnSelectedAmbienteChanged(ComboBox? value) => ResetAndSearch();
+        private ComboBox<int>? _selectedAmbiente;
+        partial void OnSelectedAmbienteChanged(ComboBox<int>? value) => ResetAndSearch();
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ClearFiltersCommand))]
-        private ComboBox? _selectedLenguaje;
-        partial void OnSelectedLenguajeChanged(ComboBox? value) => ResetAndSearch();
+        private ComboBox<int>? _selectedLenguaje;
+        partial void OnSelectedLenguajeChanged(ComboBox<int>? value) => ResetAndSearch();
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ClearFiltersCommand))]
-        private ComboBox? _selectedEstatus;
-        partial void OnSelectedEstatusChanged(ComboBox? value) => ResetAndSearch();
+        private ComboBox<int>? _selectedEstatus;
+        partial void OnSelectedEstatusChanged(ComboBox<int>? value) => ResetAndSearch();
         #endregion
 
         #region 3. Colecciones de Datos
@@ -52,9 +52,9 @@ namespace AuthComponent.Admin.ViewModels
         public ObservableCollection<PlataformasDto> Plataformas { get; } = new();
 
         // Catálogos para los Filtros
-        public ObservableCollection<ComboBox> Ambientes { get; } = new();
-        public ObservableCollection<ComboBox> Lenguajes { get; } = new();
-        public ObservableCollection<ComboBox> Estatus { get; } = new();
+        public ObservableCollection<ComboBox<int>> Ambientes { get; } = new();
+        public ObservableCollection<ComboBox<int>> Lenguajes { get; } = new();
+        public ObservableCollection<ComboBox<int>> Estatus { get; } = new();
         #endregion
 
         #region 4. Paginación

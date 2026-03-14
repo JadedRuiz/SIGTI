@@ -15,7 +15,7 @@ namespace AuthComponent.Admin.Core.Services
             this._httpClient = httpClient;
         }
 
-        public async Task<UserInfoDto?> GetUserProfileAsync()
+        public async Task<UserDto?> GetUserProfileAsync()
         {
             try
             {
@@ -23,7 +23,7 @@ namespace AuthComponent.Admin.Core.Services
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var result = await response.Content.ReadFromJsonAsync<GeneralResponse<UserInfoDto>>();
+                    var result = await response.Content.ReadFromJsonAsync<GeneralResponse<UserDto>>();
 
                     if (result.Success)
                     {

@@ -3,8 +3,11 @@ using AuthComponent.Admin.Core.Interfaces;
 using AuthComponent.Admin.ViewModels;
 using AuthComponent.Shared.DTOs;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Threading.Tasks;
@@ -33,55 +36,65 @@ namespace AuthComponent.Admin.Pages.Forms
             await ViewModel.LoadDataCommand.ExecuteAsync(null);
         }
 
-        private void AutoSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
-        {
-            if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
-            {
-                ViewModel.FilterLenguajesCommand.Execute(sender.Text);
-            }
-        }
+        //private void AutoSuggestBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        //{
+        //    if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        //    {
+        //        ViewModel.FilterLenguajesCommand.Execute(sender.Text);
 
-        private void AutoSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
-        {
-            if (args.SelectedItem is LenguajeDto lenguaje)
-            {
-                ViewModel.AddLenguajeCommand.Execute(lenguaje);
-                sender.Text = string.Empty;
-            }
-        }
+        //        if (string.IsNullOrEmpty(sender.Text))
+        //        {
+        //            sender.IsSuggestionListOpen = true;
+        //        }
+        //    }
+        //}
 
-        private async void AutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
-        {
-            if (args.ChosenSuggestion != null) return;
+        //private void AutoSuggestBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        //{
+        //    if (args.SelectedItem is CatalogosDto lenguaje)
+        //    {
+        //        ViewModel.AddLenguajeCommand.Execute(lenguaje);
+        //        sender.Text = string.Empty;
+        //    }
+        //}
 
-            await ShowAddTechnologyDialogAsync(args.QueryText);
+        //private async void AutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+        //{
+        //    ViewModel.LenguajeSearchText = string.Empty;
 
-            sender.Text = string.Empty;
-        }
+        //    if (args.ChosenSuggestion != null) return;
 
-        private async Task ShowAddTechnologyDialogAsync(string nombrePrellenado)
-        {
-            var customContent = new AddTecnologiaControl(nombrePrellenado);
+        //    await NuevoLenguage(args.QueryText);
 
-            ContentDialog dialog = new ContentDialog
-            {
-                XamlRoot = this.XamlRoot,
-                Style = Application.Current.Resources["DefaultContentDialogStyle"] as Style,
-                Title = "Agregar Nueva Tecnología",
-                PrimaryButtonText = "Guardar",
-                CloseButtonText = "Cancelar",
-                DefaultButton = ContentDialogButton.Primary,
-                Content = customContent
-            };
+        //    sender.Text = string.Empty;
+        //}
 
-            var result = await dialog.ShowAsync();
+        //private void AutoSuggestBox_GotFocus(object sender, RoutedEventArgs e)
+        //{
+        //    var asb = (AutoSuggestBox)sender;
+        //    ViewModel.FilterLenguajesCommand.Execute(asb.Text);
+        //    asb.IsSuggestionListOpen = true;
+        //}
 
-            if (result == ContentDialogResult.Primary)
-            {
-                var nuevaTecnologia = await customContent.GetNuevoLenguaje();
-                ViewModel.AddLenguajeCommand.Execute(nuevaTecnologia);
-                ViewModel.CatalogoLenguajes.Add(nuevaTecnologia);
-            }
-        }
+        //private async Task NuevoLenguage(string nombrePrellenado)
+        //{
+        //    var _params = new CatalogoFormParams { Catalogo = "Tecnologias" };
+        //    var formularioHijo = new CatalogoForm(_params);
+
+        //    UiModal modal = new UiModal
+        //    {
+        //        Title = "Nuevo Lenguaje",
+        //        ContentModal = formularioHijo
+        //    };
+
+        //    formularioHijo.OnGuardado += (s, resultado) =>
+        //    {
+        //        modal.CloseModal();
+        //        ViewModel.AddLenguajeCommand.Execute(resultado);
+        //    };
+
+        //    modal.XamlRoot = this.Content.XamlRoot;
+        //    await modal.OpenModal();
+        //}
     }
 }

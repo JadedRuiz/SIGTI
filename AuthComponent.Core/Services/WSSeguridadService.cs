@@ -1,10 +1,10 @@
 ﻿using AuthComponent.Core.Data;
-using AuthComponent.Shared.Models;
 using AuthComponent.Shared.DTOs;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using AuthComponent.Shared.Models.Informacion;
 
 namespace AuthComponent.Core.Services
 {

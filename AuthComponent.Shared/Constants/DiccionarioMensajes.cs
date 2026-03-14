@@ -28,6 +28,24 @@ namespace AuthComponent.Shared.Constants
         }
 
         // ==========================================
+        // Módulo Catalogos
+        // ==========================================
+        public static class USER
+        {
+            public static readonly MensajeInfo UsrPwdReq =
+                new("USER01", "Los parametros usuario y contraseña son obligatorios");
+
+            public static readonly MensajeInfo PlatReq =
+                new("USER02", "Para el usuario de tipo administrador o interno es necesario especificar la Plataforma");
+
+            public static readonly MensajeInfo PlatNotFound =
+                new("USER03", "La plataforma no existe en este usuario");
+
+            public static readonly MensajeInfo NotFound =
+                new("USER03", "El usuario no se encuentra registrado");
+        }
+
+        // ==========================================
         // Módulo Plataformas
         // ==========================================
         public static class PLAT
@@ -56,8 +74,11 @@ namespace AuthComponent.Shared.Constants
         // ==========================================
         public static class CAT
         {
-            public static readonly MensajeInfo ExisteLenguaje =
-                new("CAT01", "El lenguaje con la version recibida ya existen");
+            public static readonly MensajeInfo CatalogoNotFound =
+                new("CAT01", "El catálogo no ha sido encontrado");
+
+            public static MensajeInfo ValidationError(string error) =>
+                new("CAT03", error);
         }
 
         // ==========================================
