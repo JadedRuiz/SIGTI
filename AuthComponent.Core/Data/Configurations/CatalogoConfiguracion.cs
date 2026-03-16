@@ -30,10 +30,10 @@ namespace AuthComponent.Core.Data.Configurations
         {
             builder.ToTable("Estatus", "Catalogo");
             builder.HasData(
-                new Estatus { Id = 1, Nombre = "ACTIVA", Tipo = "P", HexColor = "#006400" },
-                new Estatus { Id = 2, Nombre = "MANTENIMIENTO", Tipo = "P", HexColor = "#ffc107" },
-                new Estatus { Id = 3, Nombre = "DEPRECIADA", Tipo = "P", HexColor = "#6c757d" },
-                new Estatus { Id = 4, Nombre = "FUERA DE SERVICIO", Tipo = "P", HexColor = "#dc3545" }
+                new Estatus { Id = 1, Nombre = "Activa", Tipo = "P", HexColor = "#006400" },
+                new Estatus { Id = 2, Nombre = "Mantenimiento", Tipo = "P", HexColor = "#ffc107" },
+                new Estatus { Id = 3, Nombre = "Depreciada", Tipo = "P", HexColor = "#6c757d" },
+                new Estatus { Id = 4, Nombre = "Fuera de servicio", Tipo = "P", HexColor = "#dc3545" }
             );
         }
         public void Configure(EntityTypeBuilder<Dependencias> builder)
@@ -58,10 +58,10 @@ namespace AuthComponent.Core.Data.Configurations
         {
             builder.ToTable("Tecnologias", "Catalogo");
             builder.HasData(
-                new Tecnologias { Id = 1, Nombre = "ASP.NET Core", Tipo = "L", Version = "10", HexColor = "#007ACC" },
-                new Tecnologias { Id = 2, Nombre = "Windows Server", Tipo = "SV", Version = "2019", HexColor = "#68217A" },
-                new Tecnologias { Id = 3, Nombre = "SQL Server", Tipo = "BD", Version = "2019", HexColor = "#CC2927" },
-                new Tecnologias { Id = 4, Nombre = "PHP", Tipo = "L", Version = "8.2", HexColor = "#777BB4" }
+                new Tecnologias { Id = 1, Nombre = "ASP.NET Core", Tipo = "L", Version = "10", HexColor = "#007ACC", Activo = true },
+                new Tecnologias { Id = 2, Nombre = "Windows Server", Tipo = "SV", Version = "2019", HexColor = "#68217A", Activo = true },
+                new Tecnologias { Id = 3, Nombre = "SQL Server", Tipo = "BD", Version = "2019", HexColor = "#CC2927", Activo = true },
+                new Tecnologias { Id = 4, Nombre = "PHP", Tipo = "L", Version = "8.2", HexColor = "#777BB4", Activo = true }
             );
         }
         public void Configure(EntityTypeBuilder<Carpetas> builder)
@@ -73,7 +73,7 @@ namespace AuthComponent.Core.Data.Configurations
                   .OnDelete(DeleteBehavior.Restrict);
             builder.HasData(
                 new Carpetas { Id = 1, Nombre = "Raiz", Publico = true },
-                new Carpetas { Id = 2, Nombre = "Iconos", PadreId = 1, Publico = false }
+                new Carpetas { Id = 2, Nombre = "Iconos", PadreId = 1, Publico = true }
             );
         }
         public void Configure(EntityTypeBuilder<Archivos> builder)
@@ -94,9 +94,9 @@ namespace AuthComponent.Core.Data.Configurations
         {
             builder.ToTable("DobleFactor", "Catalogo");
             builder.HasData(
-                new DobleFactor { Id = 1, Nombre = "CORREO ELECTRONICO", Clave = "2FA_CORREO", Descripcion = "Aúntentificación por código via correo electrónico", Activo = true },
-                new DobleFactor { Id = 2, Nombre = "APP DE AUNTENTICACION", Clave = "2FA_OTP", Descripcion = "Aúntentificación por aplicación (Google Authenticator, Microsoft Authenticator)", Activo = true },
-                new DobleFactor { Id = 3, Nombre = "CODIGO DE RECUPERACION", Clave = "2FA_CODES", Descripcion = "Aúntentificación por código de recuperación", Activo = true }
+                new DobleFactor { Id = 1, Nombre = "Auntenticación por correo electrónico", Clave = "2FA_CORREO", Descripcion = "Aúntentificación por código via correo electrónico", Activo = true },
+                new DobleFactor { Id = 2, Nombre = "Auntenticación por app de doble factor", Clave = "2FA_OTP", Descripcion = "Aúntentificación por aplicación (Google Authenticator, Microsoft Authenticator)", Activo = true },
+                new DobleFactor { Id = 3, Nombre = "Auntenticación por código de recuperación", Clave = "2FA_CODES", Descripcion = "Aúntentificación por código de recuperación", Activo = true }
             );
         }
         public void Configure(EntityTypeBuilder<Menus> builder)
@@ -180,7 +180,7 @@ namespace AuthComponent.Core.Data.Configurations
                 {
                     Id = 10,
                     Titulo = "Tecnologías",
-                    Tag = "TecnologíasPage",
+                    Tag = "TecnologiasPage",
                     Descripcion = "Muestra el catálogo completo de las tecnologías de desarrollo",
                     IdPlataforma = 1,
                     IdPadre = 3,

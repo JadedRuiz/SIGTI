@@ -76,7 +76,7 @@
     <Folder Include="Pages\Auth\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="C:\Users\jaded.ruiz\source\repos\AuthComponent\AuthComponent.Shared\AuthComponent.Shared.csproj" />
+    <ProjectReference Include="..\AuthComponent.Shared\AuthComponent.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Page Update="Pages\Shared\UiAlert.xaml">

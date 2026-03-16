@@ -41,6 +41,13 @@ public sealed partial class CatalogoViewPage : Page
         openForm(item);
     }
 
+    private void AutoSuggestBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        ViewModel.BusquedaActiveCommand.Execute(null);
+        ViewModel.SearchText = args.QueryText;
+        ViewModel.SearchCommand.Execute(null);
+    }
+
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
@@ -71,7 +78,7 @@ public sealed partial class CatalogoViewPage : Page
                 ViewModel.HeaderVM.BReporte = true;
 
                 // Cargamos catalogo tipos
-                var tipos = parentData.Title switch
+                var tipos = tag.Replace("Page", "") switch
                 {
                     "Estatus" => DiccionarioTipos.TipoEstatus.Map,
                     "Tecnologias" => DiccionarioTipos.TipoTecnologias.Map,

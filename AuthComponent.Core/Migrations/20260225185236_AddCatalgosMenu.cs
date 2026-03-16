@@ -30,7 +30,7 @@ namespace AuthComponent.Core.Migrations
                     { 7, false, "Muestra el catálogo completo de las dependencias del sistema", null, 3, 1, "ms-appx:///Assets/Icons/catalogo_dependencias.png", "DependenciasPage", "Dependencias" },
                     { 8, false, "Muestra el catálogo completo de los estatus del sistema", null, 3, 1, "ms-appx:///Assets/Icons/catalogo_estatus.png", "EstatusPage", "Estatus" },
                     { 9, false, "Muestra el catálogo completo de los metodos de doble factor disponibles en el sistema", null, 3, 1, "ms-appx:///Assets/Icons/catalogo_doblefactor.png", "DobleFactorPage", "Doble Factor" },
-                    { 10, false, "Muestra el catálogo completo de las tecnologías de desarrollo", null, 3, 1, "ms-appx:///Assets/Icons/catalogo_tecnologias.png", "TecnologíasPage", "Tecnologías" }
+                    { 10, false, "Muestra el catálogo completo de las tecnologías de desarrollo", null, 3, 1, "ms-appx:///Assets/Icons/catalogo_tecnologias.png", "TecnologiasPage", "Tecnologías" }
                 });
         }
 

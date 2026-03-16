@@ -6,6 +6,7 @@
         {
             public static readonly Dictionary<string, string> Map = new()
             {
+                { "", "Todos" },
                 { "L", "Lenguaje" },
                 { "SV", "Servidor" },
                 { "BD", "Base de Datos" }
@@ -15,7 +16,9 @@
         {
             public static readonly Dictionary<string, string> Map = new()
             {
-                { "P", "Plataforma" }
+                { "", "Todos" },
+                { "P", "Plataforma" },
+                { "G", "General" }
             };
         }
     }

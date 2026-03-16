@@ -15,6 +15,8 @@ namespace AuthComponent.Admin.ViewModels.Catalogos
     public partial class CatalogoViewModel : ObservableObject
     {
         #region [Servicios, Header & Parametros]
+        private bool _bBusqueda = false;
+
         private readonly ICatalogoService _catalogoService;
 
         [ObservableProperty]
@@ -43,11 +45,9 @@ namespace AuthComponent.Admin.ViewModels.Catalogos
         private ObservableCollection<string> _columnasVisibles = new(); 
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(ClearFiltersCommand))]
         private string _searchText = string.Empty;
 
         [ObservableProperty]
-        [NotifyCanExecuteChangedFor(nameof(ClearFiltersCommand))]
         private ComboBox<string>? _selectedComboTipo;
         #endregion
 
@@ -74,6 +74,28 @@ namespace AuthComponent.Admin.ViewModels.Catalogos
             if (!string.IsNullOrEmpty(value))
                 SearchCommand.Execute(null);
         }
+
+        partial void OnSelectedComboTipoChanged(ComboBox<string>? value)
+        {
+            if (value != null)
+            {
+                CurrentPage = 1;
+                SearchCommand.Execute(null);
+            }
+        }
+
+        partial void OnSearchTextChanged(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                if (_bBusqueda)
+                {
+                    CurrentPage = 1;
+                    _bBusqueda = false;
+                    SearchCommand.Execute(null);
+                }
+            }
+        }
         #endregion
 
         #region [WinUI]
@@ -93,6 +115,10 @@ namespace AuthComponent.Admin.ViewModels.Catalogos
                     Catalogo = Tag.Replace("Page", ""),
                     Page = CurrentPage,
                     Rows = 10,
+                    Filtros = new FiltersRequest
+                    {
+                        Tipo = SelectedComboTipo?.Value ?? ""
+                    },
                     Search = SearchText,
                 };
                 var response = await _catalogoService.GetCatalogoAsync(request);
@@ -139,14 +165,10 @@ namespace AuthComponent.Admin.ViewModels.Catalogos
             }
         }
 
-        [RelayCommand(CanExecute = nameof(CanClearFilters))]
-        private void ClearFilters()
+        [RelayCommand]
+        private void BusquedaActive()
         {
-            _searchText = string.Empty;
-            OnPropertyChanged(nameof(SearchText));
-
-            // Ejecutamos la búsqueda final limpia
-            ResetAndSearch();
+            _bBusqueda = true;
         }
         #endregion
 

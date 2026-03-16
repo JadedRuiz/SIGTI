@@ -118,7 +118,7 @@ public sealed partial class CatalogoForm : Page
 
     private void ConfigureFields(CatalogosDto item)
     {
-        if (item.Image != null)
+        if (item.Image == null)
             ImageContent.Visibility = Visibility.Collapsed;
 
         if(string.IsNullOrEmpty(item.Clave))
@@ -141,9 +141,6 @@ public sealed partial class CatalogoForm : Page
 
         if (string.IsNullOrEmpty(item.Version))
             VersionInput.Visibility = Visibility.Collapsed;
-
-        if (!item.Activo)
-            ActivoInput.Visibility = Visibility.Collapsed;
 
     }
 

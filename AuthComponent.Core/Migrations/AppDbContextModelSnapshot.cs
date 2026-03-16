@@ -211,7 +211,7 @@ namespace AuthComponent.Core.Migrations
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Iconos",
                             PadreId = 1,
-                            Publico = false
+                            Publico = true
                         });
                 });
 
@@ -327,7 +327,7 @@ namespace AuthComponent.Core.Migrations
                             Activo = true,
                             Clave = "2FA_CORREO",
                             Descripcion = "Aúntentificación por código via correo electrónico",
-                            Nombre = "CORREO ELECTRONICO"
+                            Nombre = "Auntenticación por correo electrónico"
                         },
                         new
                         {
@@ -335,7 +335,7 @@ namespace AuthComponent.Core.Migrations
                             Activo = true,
                             Clave = "2FA_OTP",
                             Descripcion = "Aúntentificación por aplicación (Google Authenticator, Microsoft Authenticator)",
-                            Nombre = "APP DE AUNTENTICACION"
+                            Nombre = "Auntenticación por app de doble factor"
                         },
                         new
                         {
@@ -343,7 +343,7 @@ namespace AuthComponent.Core.Migrations
                             Activo = true,
                             Clave = "2FA_CODES",
                             Descripcion = "Aúntentificación por código de recuperación",
-                            Nombre = "CODIGO DE RECUPERACION"
+                            Nombre = "Auntenticación por código de recuperación"
                         });
                 });
 
@@ -382,7 +382,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 1,
                             Activo = true,
                             HexColor = "#006400",
-                            Nombre = "ACTIVA",
+                            Nombre = "Activa",
                             Tipo = "P"
                         },
                         new
@@ -390,7 +390,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 2,
                             Activo = true,
                             HexColor = "#ffc107",
-                            Nombre = "MANTENIMIENTO",
+                            Nombre = "Mantenimiento",
                             Tipo = "P"
                         },
                         new
@@ -398,7 +398,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 3,
                             Activo = true,
                             HexColor = "#6c757d",
-                            Nombre = "DEPRECIADA",
+                            Nombre = "Depreciada",
                             Tipo = "P"
                         },
                         new
@@ -406,7 +406,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 4,
                             Activo = true,
                             HexColor = "#dc3545",
-                            Nombre = "FUERA DE SERVICIO",
+                            Nombre = "Fuera de servicio",
                             Tipo = "P"
                         });
                 });
@@ -634,7 +634,7 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 1,
-                            Activo = false,
+                            Activo = true,
                             HexColor = "#007ACC",
                             Nombre = "ASP.NET Core",
                             Tipo = "L",
@@ -643,7 +643,7 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 2,
-                            Activo = false,
+                            Activo = true,
                             HexColor = "#68217A",
                             Nombre = "Windows Server",
                             Tipo = "SV",
@@ -652,7 +652,7 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 3,
-                            Activo = false,
+                            Activo = true,
                             HexColor = "#CC2927",
                             Nombre = "SQL Server",
                             Tipo = "BD",
@@ -661,7 +661,7 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 4,
-                            Activo = false,
+                            Activo = true,
                             HexColor = "#777BB4",
                             Nombre = "PHP",
                             Tipo = "L",
@@ -703,7 +703,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 1,
                             Activo = true,
                             Clave = "URL_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "https://dev-wsseguridad.yucatan.gob.mx"
                         },
                         new
@@ -711,7 +711,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 2,
                             Activo = true,
                             Clave = "USR_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "EAAAAAMDeLGkbx+GL60TzfwfyUjVhmOq1a+01ofUWhHxCcL6"
                         },
                         new
@@ -719,7 +719,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 3,
                             Activo = true,
                             Clave = "PWD_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "EAAAAI/XrleGxT0WMpSXBg4VwV1608EuwoChI8dXF+XZiQNa3Hu3UgvnVZkt19mVw52dXjTBFe5Ixq6UamTYYvZC0T5J+QjlOUCwp/KjMDziwvNO"
                         },
                         new
@@ -727,7 +727,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 4,
                             Activo = true,
                             Clave = "KEY_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "EAAAAB1fVfYKvdueLfNe6vnTwpx26AfV4S2Rqb2pMa3Rp7uDXSIqNWLxVvneFSnX47NnXg=="
                         },
                         new
@@ -735,7 +735,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 5,
                             Activo = true,
                             Clave = "TOKEN_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = ""
                         },
                         new
@@ -743,7 +743,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 6,
                             Activo = true,
                             Clave = "URL_APP",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "http://localhost:5173/"
                         },
                         new
@@ -751,7 +751,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 7,
                             Activo = true,
                             Clave = "CARPETA_RAIZ",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "\\\\192.168.24.79\\srv-webappyuc-02\\Pruebas_POSD"
                         },
                         new
@@ -759,7 +759,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 8,
                             Activo = true,
                             Clave = "USUARIO_RED",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "usrdev"
                         },
                         new
@@ -767,7 +767,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 9,
                             Activo = true,
                             Clave = "PASSWORD_RED",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "Pd3m0wivYd3q7G?"
                         },
                         new
@@ -775,7 +775,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 10,
                             Activo = true,
                             Clave = "SERVIDOR_ARCHIVOS",
-                            FechaCreacion = new DateOnly(2026, 3, 13),
+                            FechaCreacion = new DateOnly(2026, 3, 16),
                             Valor = "\\\\192.168.24.79"
                         });
                 });

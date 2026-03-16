@@ -17,7 +17,14 @@ namespace AuthComponent.Shared.DTOs
         [Required(ErrorMessage = "El parametro Rows es Obligatorio")]
         public required int Rows { get; set; } = 10;
 
+        public FiltersRequest? Filtros { get; set; }
+
         public string? Search { get; set; } = string.Empty;
+    }
+
+    public class FiltersRequest
+    {
+        public string Tipo { get; set; }
     }
 
     public class CatalogoRequestDto
@@ -51,6 +58,7 @@ namespace AuthComponent.Shared.DTOs
         public string? Descripcion { get; set; }
         public string? Siglas { get; set; }
         public string? Tipo { get; set; }
+        public string? sTipo { get; set; }
         public string? Clave { get; set; }
         public string? Version { get; set; }
         public string? HexColor { get; set; }
