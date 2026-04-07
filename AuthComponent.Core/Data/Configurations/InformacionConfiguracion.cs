@@ -1,18 +1,21 @@
 ﻿
-using AuthComponent.Shared.Models.Catalogo;
 using AuthComponent.Shared.Models.Informacion;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.Reflection.Emit;
 
 namespace AuthComponent.Core.Data.Configurations
 {
     public class InformacionConfiguracion :
+        IEntityTypeConfiguration<ArchivoAcceso>,
         IEntityTypeConfiguration<Configuracion>,
         IEntityTypeConfiguration<Plataformas>,
         IEntityTypeConfiguration<PlataformasAuth>,
         IEntityTypeConfiguration<Servidores>
     {
+        public void Configure(EntityTypeBuilder<ArchivoAcceso> builder)
+        {
+            builder.ToTable("ArchivoAcceso", "Informacion");
+        }
         public void Configure(EntityTypeBuilder<Configuracion> builder)
         {
             builder.ToTable("Configuracion", "Informacion");
@@ -91,5 +94,6 @@ namespace AuthComponent.Core.Data.Configurations
                 .HasForeignKey(s => s.EstatusId)
                 .OnDelete(DeleteBehavior.Restrict);            
         }
+
     }
 }

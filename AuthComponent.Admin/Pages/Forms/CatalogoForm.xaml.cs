@@ -1,5 +1,3 @@
-using AuthComponent.Admin.Controls;
-using AuthComponent.Admin.Core.Extensions;
 using AuthComponent.Admin.Core.Interfaces;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
@@ -12,8 +10,6 @@ using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
 
 namespace AuthComponent.Admin.Pages.Forms;
 
@@ -50,10 +46,12 @@ public sealed partial class CatalogoForm : Page
 
     private void InicializarFormulario()
     {
-        if (_params.Item != null)
+        if (_params != null)
         {
-            LoadData(_params.Item);
-            ConfigureFields(_params.Item);
+            if (_params.Item != null)
+                LoadData(_params.Item);
+
+            ConfigureFields(_params.Catalogo);
         }
     }
 
@@ -71,6 +69,7 @@ public sealed partial class CatalogoForm : Page
         DescripcionInput.Text = item.Descripcion;
         VersionInput.Text = item.Version;
         ActivoInput.IsOn = item.Activo;
+        SelectedTipo = item.Tipo;
 
         if (!string.IsNullOrEmpty(item.HexColor))
         {
@@ -90,58 +89,57 @@ public sealed partial class CatalogoForm : Page
             }
             catch { /* Hex inválido silenciado */ }
         }
-
-        if (_params.Catalogo == "Tecnologias")
-        {
-            listaTipos = DiccionarioTipos.TipoTecnologias.Map
-                .Select(x => new ComboBox<string>
-                {
-                    Value = x.Key,
-                    Key = x.Value
-                }).ToList();
-
-            SelectedTipo = item.Tipo;
-        }
-
-        if (_params.Catalogo == "Estatus")
-        {
-            listaTipos = DiccionarioTipos.TipoEstatus.Map
-                .Select(x => new ComboBox<string>
-                {
-                    Value = x.Key,
-                    Key = x.Value
-                }).ToList();
-
-            SelectedTipo = item.Tipo;
-        }
     }
 
-    private void ConfigureFields(CatalogosDto item)
+    private void ConfigureFields(string catalogo)
     {
-        if (item.Image == null)
-            ImageContent.Visibility = Visibility.Collapsed;
-
-        if(string.IsNullOrEmpty(item.Clave))
-            ClaveInput.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrEmpty(item.Siglas))
-            SiglasInput.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrEmpty(item.Tipo))
-            ComboTipo.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrEmpty(item.Nombre))
-            NombreInput.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrEmpty(item.Descripcion))
-            DescripcionInput.Visibility = Visibility.Collapsed;
-
-        if(string.IsNullOrEmpty(item.HexColor))
-            HexColorContent.Visibility = Visibility.Collapsed;
-
-        if (string.IsNullOrEmpty(item.Version))
-            VersionInput.Visibility = Visibility.Collapsed;
-
+        ImageContent.Visibility = Visibility.Collapsed;
+        ClaveInput.Visibility = Visibility.Collapsed;
+        SiglasInput.Visibility = Visibility.Collapsed;
+        ComboTipo.Visibility = Visibility.Collapsed;
+        DescripcionInput.Visibility = Visibility.Collapsed;
+        HexColorContent.Visibility = Visibility.Collapsed;
+        VersionInput.Visibility = Visibility.Collapsed;
+            
+        switch(catalogo)
+        {
+            case "Ambientes":
+                SiglasInput.Visibility = Visibility.Visible;
+                HexColorContent.Visibility = Visibility.Visible;
+                break;
+            case "Dependencias":
+                SiglasInput.Visibility = Visibility.Visible;
+                break;
+            case "Estatus":
+                ComboTipo.Visibility = Visibility.Visible;
+                HexColorContent.Visibility = Visibility.Visible;
+                // Llenamos combo
+                listaTipos = DiccionarioTipos.TipoEstatus.Map
+                .Select(x => new ComboBox<string>
+                {
+                    Value = x.Key,
+                    Key = x.Value
+                }).ToList();
+                break;
+            case "DobleFactor":
+                ClaveInput.Visibility = Visibility.Visible;
+                DescripcionInput.Visibility = Visibility.Visible;
+                break;
+            case "Tecnologias":
+                ImageContent.Visibility = Visibility.Visible;
+                ComboTipo.Visibility = Visibility.Visible;
+                HexColorContent.Visibility = Visibility.Visible;
+                VersionInput.Visibility = Visibility.Visible;
+                // Lllenamos combo
+                listaTipos = DiccionarioTipos.TipoTecnologias.Map
+                .Select(x => new ComboBox<string>
+                {
+                    Value = x.Key,
+                    Key = x.Value
+                }).ToList();
+                break;
+            default: break;
+        }
     }
 
     private void ColorPickerControl_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)

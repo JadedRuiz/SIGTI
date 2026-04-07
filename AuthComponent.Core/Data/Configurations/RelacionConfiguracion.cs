@@ -12,7 +12,8 @@ namespace AuthComponent.Core.Data.Configurations
         IEntityTypeConfiguration<Usuario_DobleFactor>,
         IEntityTypeConfiguration<Usuario_Plataforma>,
         IEntityTypeConfiguration<Usuario_Permiso>,
-        IEntityTypeConfiguration<Usuario_Menu>
+        IEntityTypeConfiguration<Usuario_Menu>,
+        IEntityTypeConfiguration<AccesoComponente>
     {
         public void Configure(EntityTypeBuilder<Plataforma_Ambiente> builder)
         {
@@ -120,6 +121,20 @@ namespace AuthComponent.Core.Data.Configurations
                 .HasForeignKey(p => p.IdMenu)
                 .OnDelete(DeleteBehavior.Restrict);
             builder.HasIndex(r => new { r.IdUsuario, r.IdMenu }).IsUnique();
+        }
+        public void Configure(EntityTypeBuilder<AccesoComponente> builder)
+        {
+            builder.ToTable("AccesoComponente", "Relacion");
+            builder.HasOne(a => a.Acceso)
+                .WithMany()
+                .HasForeignKey(ac => ac.AccesoId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne(a => a.Componente)
+                .WithMany()
+                .HasForeignKey(ac => ac.ComponenteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(ac => new { ac.AccesoId, ac.ComponenteId }).IsUnique();
         }
     }
 }

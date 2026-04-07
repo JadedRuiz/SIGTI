@@ -47,6 +47,7 @@
             <converters:HexToBrushConverter  x:Key="HexToBrush"/>
             <converters:HexColorToColorConverter x:Key="HexToColor"/>
             <converters:ActiveToStringConverter  x:Key="ActiveToString"/>
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
 
             <!--Fonts-->
             <FontFamily x:Key="LatoLight">/Assets/Fonts/Lato-Light.ttf#Lato Light</FontFamily>

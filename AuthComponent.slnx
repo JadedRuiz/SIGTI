@@ -6,4 +6,5 @@
   <Project Path="AuthComponent.Api/AuthComponent.Api.csproj" />
   <Project Path="AuthComponent.Core/AuthComponent.Core.csproj" />
   <Project Path="AuthComponent.Shared/AuthComponent.Shared.csproj" />
+  <Project Path="FileViewerService/AuthComponent.ViewerService.csproj" />
 </Solution>

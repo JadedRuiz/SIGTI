@@ -1,7 +1,7 @@
 ﻿using AuthComponent.Core.Data;
 using AuthComponent.Shared.DTOs;
 
-namespace AuthComponent.Core.Clases.Configs
+namespace AuthComponent.Core.Clases.Catalogos
 {
     public class CatalogoConfig
     {

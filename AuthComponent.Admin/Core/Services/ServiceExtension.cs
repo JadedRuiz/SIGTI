@@ -21,6 +21,8 @@ namespace AuthComponent.Admin.Core.Services
             services.AddHttpClient<IUserService, UserService>(ConfigureClient).AddHttpMessageHandler<AuthHandler>();
             services.AddHttpClient<IPlataformaService, PlataformaService>(ConfigureClient).AddHttpMessageHandler<AuthHandler>();
             services.AddHttpClient<ICatalogoService, CatalogoService>(ConfigureClient).AddHttpMessageHandler<AuthHandler>();
+            services.AddHttpClient<ICatalogoService, CatalogoService>(ConfigureClient).AddHttpMessageHandler<AuthHandler>();
+            services.AddHttpClient<IFileExplorerService, FileExplorerService>(ConfigureClient).AddHttpMessageHandler<AuthHandler>();
 
 
             services.AddTransient<PlataformaIntViewModel>();

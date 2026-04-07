@@ -1,4 +1,4 @@
-﻿using AuthComponent.Core.Clases.Configs;
+﻿using AuthComponent.Core.Clases.Catalogos;
 using AuthComponent.Core.Data;
 using AuthComponent.Core.Interfaces;
 using AuthComponent.Shared.Constants;

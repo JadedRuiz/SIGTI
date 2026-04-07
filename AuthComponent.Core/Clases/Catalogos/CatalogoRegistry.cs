@@ -2,7 +2,7 @@
 using AuthComponent.Shared.DTOs;
 using AuthComponent.Shared.Models.Catalogo;
 
-namespace AuthComponent.Core.Clases.Configs
+namespace AuthComponent.Core.Clases.Catalogos
 {
     public static class CatalogoRegistry
     {

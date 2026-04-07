@@ -28,7 +28,7 @@ namespace AuthComponent.Shared.Constants
         }
 
         // ==========================================
-        // Módulo Catalogos
+        // Módulo Usuarios
         // ==========================================
         public static class USER
         {
@@ -81,6 +81,34 @@ namespace AuthComponent.Shared.Constants
                 new("CAT03", error);
         }
 
+
+        // ==========================================
+        // Módulo Catalogos
+        // ==========================================
+        public static class FIL
+        {
+            public static readonly MensajeInfo FolderNotFound =
+                new("FIL01", "La carpeta no ha sido encontrada");
+
+            public static readonly MensajeInfo FolderServerNotFound =
+                new("FIL02", "La carpeta no se existe en el servidor");
+
+            public static readonly MensajeInfo FolderServerExist =
+                new("FIL03", "La carpeta ya existe en el servidor");
+
+            public static readonly MensajeInfo FolderExist =
+                new("FIL04", "La carpeta ya existe");
+
+            public static readonly MensajeInfo FileMaxSize =
+                new("FIL05", "El archivo debe ser menor a 5Mb");
+
+            public static readonly MensajeInfo FileFormatIncorrect =
+                new("FIL06", "El archivo debe ser menor a 5Mb");
+
+            public static MensajeInfo Mensaje(string error) =>
+                new("FIL99", error);
+        }
+
         // ==========================================
         // Módulo Genericos
         // ==========================================
@@ -97,6 +125,15 @@ namespace AuthComponent.Shared.Constants
 
             public static readonly MensajeInfo NoAutorizado =
                 new("GE04", "401 No Autorizado: No tienes permisos para consumir este servicio");
+
+            public static readonly MensajeInfo VersionError =
+                new("GE05", "Versión de token de no soportada");
+
+            public static readonly MensajeInfo DemasiadasSolicitudes =
+                new("GE06", "Has realizado demasiada peticiones intentalo de nuevo más tarde");
+
+            public static MensajeInfo Mensaje(string error) =>
+                new("GE99", error);
         }
     }
 }

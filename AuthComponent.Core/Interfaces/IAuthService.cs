@@ -6,5 +6,7 @@ namespace AuthComponent.Core.Interfaces
     {
         Task<GeneralResponse<LoginDto>> LoginAsync(LoginRequest resquest);
         Task<bool> ValidarPermisosAsync(string appKey, int platAuthId);
+        Task<GeneralResponse<GenerarAccesoMultifactorResponse>> MultifactorSessionGenerateAsync(GenenerarAccesoMultifactorRequest request, string origin);
+        Task<GeneralResponse<bool>> ValidateMfaTokenAsync(string token);
     }
 }

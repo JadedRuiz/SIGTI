@@ -15,7 +15,8 @@ namespace AuthComponent.Core.Data.Configurations
         IEntityTypeConfiguration<Archivos>,
         IEntityTypeConfiguration<DobleFactor>,
         IEntityTypeConfiguration<Menus>,
-        IEntityTypeConfiguration<Permisos>
+        IEntityTypeConfiguration<Permisos>,
+        IEntityTypeConfiguration<Componentes>
     {
         public void Configure(EntityTypeBuilder<Ambientes> builder)
         {
@@ -72,8 +73,8 @@ namespace AuthComponent.Core.Data.Configurations
                   .HasForeignKey(c => c.PadreId)
                   .OnDelete(DeleteBehavior.Restrict);
             builder.HasData(
-                new Carpetas { Id = 1, Nombre = "Raiz", Publico = true },
-                new Carpetas { Id = 2, Nombre = "Iconos", PadreId = 1, Publico = true }
+                new Carpetas { Id = 1, Nombre = "Raiz", RutaRelativa = "/SIGIY", Publico = true },
+                new Carpetas { Id = 2, Nombre = "Iconos", RutaRelativa = "/SIGIY/Iconos", PadreId = 1, Publico = true }
             );
         }
         public void Configure(EntityTypeBuilder<Archivos> builder)
@@ -84,10 +85,10 @@ namespace AuthComponent.Core.Data.Configurations
                  .HasForeignKey(a => a.CarpetaId)
                  .OnDelete(DeleteBehavior.Cascade);
             builder.HasData(
-               new Archivos { Id = 1, Nombre = "icono-aspnetcore.png", TipoArchivo = "image/png", Tamaño = "15 Kb", CarpetaId = 2 },
-               new Archivos { Id = 2, Nombre = "icono-windowsserver.png", TipoArchivo = "image/png", Tamaño = "20 Kb", CarpetaId = 2 },
-               new Archivos { Id = 3, Nombre = "icono-sqlserver.png", TipoArchivo = "image/png", Tamaño = "18 Kb", CarpetaId = 2 },
-               new Archivos { Id = 4, Nombre = "icono-php.png", TipoArchivo = "image/png", Tamaño = "12 Kb", CarpetaId = 2 }
+               new Archivos { Id = 1, Nombre = "icono-aspnetcore.png", RutaFisica = "/SIGIY/Iconos/icono-aspnetcore.png", TipoArchivo = "image/png", Tamaño = "15 Kb", CarpetaId = 2 },
+               new Archivos { Id = 2, Nombre = "icono-windowsserver.png", RutaFisica = "/SIGIY/Iconos/icono-windowsserver.png", TipoArchivo = "image/png", Tamaño = "20 Kb", CarpetaId = 2 },
+               new Archivos { Id = 3, Nombre = "icono-sqlserver.png", RutaFisica = "/SIGIY/Iconos/icono-sqlserver.png", TipoArchivo = "image/png", Tamaño = "18 Kb", CarpetaId = 2 },
+               new Archivos { Id = 4, Nombre = "icono-php.png", RutaFisica = "/SIGIY/Iconos/icono-php.png", TipoArchivo = "image/png", Tamaño = "12 Kb", CarpetaId = 2 }
            );
         }
         public void Configure(EntityTypeBuilder<DobleFactor> builder)
@@ -195,6 +196,11 @@ namespace AuthComponent.Core.Data.Configurations
                 .WithMany()
                 .HasForeignKey(p => p.IdPlataforma)
                 .OnDelete(DeleteBehavior.Restrict);
+        }
+        public void Configure(EntityTypeBuilder<Componentes> builder)
+        {
+            builder.ToTable("Componentes", "Catalogo");
+            builder.HasIndex(c => c.Clave).IsUnique();
         }
     }
 }

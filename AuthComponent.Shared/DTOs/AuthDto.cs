@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Globalization;
-using System.Text;
-using System.Text.Json.Nodes;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace AuthComponent.Shared.DTOs
 {
@@ -35,4 +30,22 @@ namespace AuthComponent.Shared.DTOs
         public required string Token { get; set; }
 
     }
+
+    public record GenenerarAccesoMultifactorRequest(
+        string SessionToken,
+        string FingerPrint,
+        string ClientOrigin,
+        string Nombre,
+        string ApellidoPaterno,
+        string ApellidoMaterno,
+        string Correo
+    );
+
+    public record GenerarAccesoMultifactorResponse(
+        string jsonSigned
+    );
+
+    public record ValidateMfaTokenRequest(
+        string token
+    );
 }

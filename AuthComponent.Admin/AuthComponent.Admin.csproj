@@ -29,7 +29,9 @@
     <None Remove="Assets\Images\Logo-horizontal-colores.png" />
     <None Remove="Controls\Header.xaml" />
     <None Remove="Controls\SectionHeader.xaml" />
+    <None Remove="Controls\UIFileExplorer.xaml" />
     <None Remove="Controls\UiForm.xaml" />
+    <None Remove="Pages\Catalogos\Archivos\ArchivosPage.xaml" />
     <None Remove="Pages\Catalogos\CatalogosPage.xaml" />
     <None Remove="Pages\Catalogos\CatalogoViewPage.xaml" />
     <None Remove="Pages\Forms\CatalogoForm.xaml" />
@@ -113,6 +115,12 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Update="Pages\Forms\CatalogoForm.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Pages\Catalogos\Archivos\ArchivosPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Update="Controls\UIFileExplorer.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <None Update="Settings\appsettings.json">

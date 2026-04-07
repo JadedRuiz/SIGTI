@@ -11,6 +11,9 @@ namespace AuthComponent.Shared.Models.Catalogo
         [Required, StringLength(150)]
         public required string Nombre { get; set; }
 
+        [Required, StringLength(250)]
+        public required string RutaRelativa { get; set; }
+
         public int? PadreId { get; set; }
         public virtual Carpetas? Padre { get; set; }
 

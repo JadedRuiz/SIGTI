@@ -1,6 +1,7 @@
 using AuthComponent.Admin.Core.Guard;
 using AuthComponent.Admin.Core.Interfaces;
 using AuthComponent.Admin.Pages.Catalogos;
+using AuthComponent.Admin.Pages.Catalogos.Archivos;
 using AuthComponent.Admin.Pages.Plataformas;
 using AuthComponent.Shared.DTOs;
 using Microsoft.Extensions.DependencyInjection;
@@ -162,6 +163,7 @@ namespace AuthComponent.Admin.Pages
             return tag switch
             {
                 "InicioPage" => typeof(InicioPage),
+                "ArchivosPage" => typeof(ArchivosPage),
                 "PlataformasPage" => typeof(PlataformasPage),
                 "PlataformasIntPage" => typeof(PlataformasIntPage),
                 "CatalogosPage" => typeof(CatalogosPage),

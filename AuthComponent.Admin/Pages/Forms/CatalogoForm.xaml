@@ -231,6 +231,7 @@
                                       IsActive="False"/>
                         <TextBlock x:Name="BtnText"
                                    Text="Guardar"
+                                   Foreground="White"
                                    FontWeight="Bold"/>
                     </StackPanel>
 

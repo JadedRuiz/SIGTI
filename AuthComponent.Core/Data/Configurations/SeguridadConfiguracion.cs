@@ -7,7 +7,10 @@ namespace AuthComponent.Core.Data.Configurations
     internal class SeguridadConfiguracion :
         IEntityTypeConfiguration<Bitacora>,
         IEntityTypeConfiguration<Det_BitacoraSesion>,
-        IEntityTypeConfiguration<Usuarios>
+        IEntityTypeConfiguration<Usuarios>,
+        IEntityTypeConfiguration<Accesos>,
+        IEntityTypeConfiguration<Sesiones>,
+        IEntityTypeConfiguration<UsuarioSesion>
     {
         public void Configure(EntityTypeBuilder<Bitacora> builder)
         {
@@ -44,6 +47,40 @@ namespace AuthComponent.Core.Data.Configurations
         {
             builder.ToTable("Usuarios", "Seguridad");
             builder.HasIndex(u => u.Correo).IsUnique();
+        }
+
+        public void Configure(EntityTypeBuilder<Accesos> builder)
+        {
+            builder.ToTable("Accesos", "Seguridad");
+            builder.HasIndex(a => a.PublicId).IsUnique();
+        }
+
+        public void Configure(EntityTypeBuilder<Sesiones> builder)
+        {
+            builder.ToTable("Sesiones", "Seguridad");
+            builder.HasOne(s => s.Acceso)
+                .WithMany()
+                .HasForeignKey(s => s.AccesoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(s => new { s.AccesoId, s.Nonce });
+        }
+
+        public void Configure(EntityTypeBuilder<UsuarioSesion> builder)
+        {
+            builder.ToTable("UsuarioSesion", "Seguridad");
+
+            builder.HasOne(us => us.Usuario)
+                .WithMany()
+                .HasForeignKey(us => us.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(us => us.Plataforma)
+                .WithMany()
+                .HasForeignKey(us => us.PlataformaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(us => new { us.UsuarioId, us.Nonce });
         }
     }
 }

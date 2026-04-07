@@ -87,6 +87,9 @@ namespace AuthComponent.Core.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
                     b.Property<int>("CarpetaId")
                         .HasColumnType("int");
 
@@ -97,6 +100,11 @@ namespace AuthComponent.Core.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("RutaFisica")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("Tamaño")
                         .IsRequired()
@@ -120,9 +128,11 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 1,
+                            Activo = false,
                             CarpetaId = 2,
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "icono-aspnetcore.png",
+                            RutaFisica = "/SIGIY/Iconos/icono-aspnetcore.png",
                             Tamaño = "15 Kb",
                             TipoArchivo = "image/png",
                             UsuarioId = 0
@@ -130,9 +140,11 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 2,
+                            Activo = false,
                             CarpetaId = 2,
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "icono-windowsserver.png",
+                            RutaFisica = "/SIGIY/Iconos/icono-windowsserver.png",
                             Tamaño = "20 Kb",
                             TipoArchivo = "image/png",
                             UsuarioId = 0
@@ -140,9 +152,11 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 3,
+                            Activo = false,
                             CarpetaId = 2,
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "icono-sqlserver.png",
+                            RutaFisica = "/SIGIY/Iconos/icono-sqlserver.png",
                             Tamaño = "18 Kb",
                             TipoArchivo = "image/png",
                             UsuarioId = 0
@@ -150,9 +164,11 @@ namespace AuthComponent.Core.Migrations
                         new
                         {
                             Id = 4,
+                            Activo = false,
                             CarpetaId = 2,
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "icono-php.png",
+                            RutaFisica = "/SIGIY/Iconos/icono-php.png",
                             Tamaño = "12 Kb",
                             TipoArchivo = "image/png",
                             UsuarioId = 0
@@ -187,6 +203,11 @@ namespace AuthComponent.Core.Migrations
                     b.Property<bool>("Publico")
                         .HasColumnType("bit");
 
+                    b.Property<string>("RutaRelativa")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PadreId");
@@ -202,7 +223,8 @@ namespace AuthComponent.Core.Migrations
                             Activo = true,
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Raiz",
-                            Publico = true
+                            Publico = true,
+                            RutaRelativa = "/SIGIY"
                         },
                         new
                         {
@@ -211,8 +233,47 @@ namespace AuthComponent.Core.Migrations
                             DtCreacion = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Iconos",
                             PadreId = 1,
-                            Publico = true
+                            Publico = true,
+                            RutaRelativa = "/SIGIY/Iconos"
                         });
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Catalogo.Componentes", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Clave")
+                        .IsUnique();
+
+                    b.ToTable("Componentes", "Catalogo");
                 });
 
             modelBuilder.Entity("AuthComponent.Shared.Models.Catalogo.Departamentos", b =>
@@ -559,7 +620,7 @@ namespace AuthComponent.Core.Migrations
                             IdPadre = 3,
                             IdPlataforma = 1,
                             Imagen = "ms-appx:///Assets/Icons/catalogo_tecnologias.png",
-                            Tag = "TecnologíasPage",
+                            Tag = "TecnologiasPage",
                             Titulo = "Tecnologías"
                         });
                 });
@@ -669,6 +730,47 @@ namespace AuthComponent.Core.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AuthComponent.Shared.Models.Informacion.ArchivoAcceso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApiKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ArchivoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DominioPermitido")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DtCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaExpiracion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Publico")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("UnaSolaVista")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Usado")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ArchivoAcceso", "Informacion");
+                });
+
             modelBuilder.Entity("AuthComponent.Shared.Models.Informacion.Configuracion", b =>
                 {
                     b.Property<int>("Id")
@@ -703,7 +805,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 1,
                             Activo = true,
                             Clave = "URL_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "https://dev-wsseguridad.yucatan.gob.mx"
                         },
                         new
@@ -711,7 +813,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 2,
                             Activo = true,
                             Clave = "USR_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "EAAAAAMDeLGkbx+GL60TzfwfyUjVhmOq1a+01ofUWhHxCcL6"
                         },
                         new
@@ -719,7 +821,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 3,
                             Activo = true,
                             Clave = "PWD_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "EAAAAI/XrleGxT0WMpSXBg4VwV1608EuwoChI8dXF+XZiQNa3Hu3UgvnVZkt19mVw52dXjTBFe5Ixq6UamTYYvZC0T5J+QjlOUCwp/KjMDziwvNO"
                         },
                         new
@@ -727,7 +829,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 4,
                             Activo = true,
                             Clave = "KEY_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "EAAAAB1fVfYKvdueLfNe6vnTwpx26AfV4S2Rqb2pMa3Rp7uDXSIqNWLxVvneFSnX47NnXg=="
                         },
                         new
@@ -735,7 +837,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 5,
                             Activo = true,
                             Clave = "TOKEN_SEGURIDAD",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = ""
                         },
                         new
@@ -743,7 +845,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 6,
                             Activo = true,
                             Clave = "URL_APP",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "http://localhost:5173/"
                         },
                         new
@@ -751,7 +853,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 7,
                             Activo = true,
                             Clave = "CARPETA_RAIZ",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "\\\\192.168.24.79\\srv-webappyuc-02\\Pruebas_POSD"
                         },
                         new
@@ -759,7 +861,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 8,
                             Activo = true,
                             Clave = "USUARIO_RED",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "usrdev"
                         },
                         new
@@ -767,7 +869,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 9,
                             Activo = true,
                             Clave = "PASSWORD_RED",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "Pd3m0wivYd3q7G?"
                         },
                         new
@@ -775,7 +877,7 @@ namespace AuthComponent.Core.Migrations
                             Id = 10,
                             Activo = true,
                             Clave = "SERVIDOR_ARCHIVOS",
-                            FechaCreacion = new DateOnly(2026, 3, 16),
+                            FechaCreacion = new DateOnly(2026, 4, 6),
                             Valor = "\\\\192.168.24.79"
                         });
                 });
@@ -992,6 +1094,127 @@ namespace AuthComponent.Core.Migrations
                     b.HasIndex("TecnologiaId");
 
                     b.ToTable("Servidores", "Informacion");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Log.AccesosLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("ComponenteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Exitoso")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PublicId")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("RazonFallo")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int?>("SesionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponenteId");
+
+                    b.HasIndex("SesionId");
+
+                    b.HasIndex("Exitoso", "CreadoEn")
+                        .HasFilter("[Exitoso] = 0");
+
+                    b.HasIndex("PublicId", "CreadoEn");
+
+                    b.ToTable("AccesosLog", "Log");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Log.SessionLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Exitoso")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("Nonce")
+                        .HasMaxLength(36)
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RazonFallo")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int?>("UsuarioSesionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioSesionId");
+
+                    b.HasIndex("Exitoso", "CreadoEn")
+                        .HasFilter("[Exitoso] = 0");
+
+                    b.ToTable("SesionLog", "Log");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Relacion.AccesoComponente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccesoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ComponenteId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PermisoAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PermisoRead")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("PermisoWrite")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponenteId");
+
+                    b.HasIndex("AccesoId", "ComponenteId")
+                        .IsUnique();
+
+                    b.ToTable("AccesoComponente", "Relacion");
                 });
 
             modelBuilder.Entity("AuthComponent.Shared.Models.Relacion.Plataforma_Ambiente", b =>
@@ -1221,6 +1444,49 @@ namespace AuthComponent.Core.Migrations
                     b.ToTable("Usuario_Plataforma", "Relacion");
                 });
 
+            modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.Accesos", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AppKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Dominio")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Tier")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("Vigencia")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.ToTable("Accesos", "Seguridad");
+                });
+
             modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.Bitacora", b =>
                 {
                     b.Property<long>("Id")
@@ -1306,6 +1572,76 @@ namespace AuthComponent.Core.Migrations
                     b.HasIndex("UsuariosId");
 
                     b.ToTable("Det_BitacoraSesion", "Seguridad");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.Sesiones", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccesoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expira")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Fingerprint")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nonce")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccesoId", "Nonce");
+
+                    b.ToTable("Sesiones", "Seguridad");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.UsuarioSesion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreadaEn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Expira")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Nonce")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("PlataformaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlataformaId");
+
+                    b.HasIndex("UsuarioId", "Nonce");
+
+                    b.ToTable("UsuarioSesion", "Seguridad");
                 });
 
             modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.Usuarios", b =>
@@ -1478,6 +1814,52 @@ namespace AuthComponent.Core.Migrations
                     b.Navigation("Estatus");
 
                     b.Navigation("Tecnologia");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Log.AccesosLog", b =>
+                {
+                    b.HasOne("AuthComponent.Shared.Models.Catalogo.Componentes", "Componente")
+                        .WithMany()
+                        .HasForeignKey("ComponenteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AuthComponent.Shared.Models.Seguridad.Sesiones", "Sesion")
+                        .WithMany()
+                        .HasForeignKey("SesionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Componente");
+
+                    b.Navigation("Sesion");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Log.SessionLog", b =>
+                {
+                    b.HasOne("AuthComponent.Shared.Models.Seguridad.UsuarioSesion", "Sesion")
+                        .WithMany()
+                        .HasForeignKey("UsuarioSesionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Sesion");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Relacion.AccesoComponente", b =>
+                {
+                    b.HasOne("AuthComponent.Shared.Models.Seguridad.Accesos", "Acceso")
+                        .WithMany()
+                        .HasForeignKey("AccesoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuthComponent.Shared.Models.Catalogo.Componentes", "Componente")
+                        .WithMany()
+                        .HasForeignKey("ComponenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Acceso");
+
+                    b.Navigation("Componente");
                 });
 
             modelBuilder.Entity("AuthComponent.Shared.Models.Relacion.Plataforma_Ambiente", b =>
@@ -1668,6 +2050,36 @@ namespace AuthComponent.Core.Migrations
                     b.Navigation("Plataforma");
 
                     b.Navigation("PlataformaAuth");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.Sesiones", b =>
+                {
+                    b.HasOne("AuthComponent.Shared.Models.Seguridad.Accesos", "Acceso")
+                        .WithMany()
+                        .HasForeignKey("AccesoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Acceso");
+                });
+
+            modelBuilder.Entity("AuthComponent.Shared.Models.Seguridad.UsuarioSesion", b =>
+                {
+                    b.HasOne("AuthComponent.Shared.Models.Informacion.Plataformas", "Plataforma")
+                        .WithMany()
+                        .HasForeignKey("PlataformaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuthComponent.Shared.Models.Seguridad.Usuarios", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Plataforma");
 
                     b.Navigation("Usuario");
                 });
