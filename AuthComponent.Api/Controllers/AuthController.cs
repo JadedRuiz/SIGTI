@@ -1,6 +1,7 @@
 ﻿using AuthComponent.Core.Interfaces;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
+using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,6 @@ namespace AuthComponent.Api.Controllers
     [Route("api/v1/[controller]")]
     public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase
     {
-
         [HttpPost("Login")]
         public async Task<ActionResult<GeneralResponse<LoginDto>>> Login([FromBody] AuthComponent.Shared.DTOs.LoginRequest request)
         {
@@ -48,6 +48,35 @@ namespace AuthComponent.Api.Controllers
                 Respuesta = "Exito",
                 lError = false
             };
+        }
+
+        [HttpPost("GenerarSesionMultifactor")]
+        public async Task<GeneralResponse<GenerarAccesoMultifactorResponse>> MultifactorSessionGenerate(GenenerarAccesoMultifactorRequest request)
+        {
+            try
+            {
+                var origin = Request.Headers.Origin.ToString();
+                return await authService.MultifactorSessionGenerateAsync(request, origin);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "[AuthController:MultifactorSessionGenerate] Error");
+                return GeneralResponse<GenerarAccesoMultifactorResponse>.Failure(DiccionarioMensajes.GE.ServerError);
+            }
+        }
+
+        [HttpPost("ValidarSessionMultifactor")]
+        public async Task<GeneralResponse<bool>> ValidateMfaToken(ValidateMfaTokenRequest request)
+        {
+            try
+            {
+                return await authService.ValidateMfaTokenAsync(request.token);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "[AuthController:ValidateMfaToken] Error");
+                return GeneralResponse<bool>.Failure(DiccionarioMensajes.GE.ServerError);
+            }
         }
     }
 }

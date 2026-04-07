@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 var allowedOrigins = new[]
 {
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://127.0.0.1:5500",
     "https://auth.yucatan.gob.mx"
 };
@@ -35,6 +36,9 @@ builder.Services.AddHttpContextAccessor(); // Necesario para leer IP y Headers e
 // B) Capa de Datos (Entity Framework)
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+var connStr = builder.Configuration.GetConnectionString("DefaultConnection");
+Console.WriteLine($">>> ConnectionString: {connStr}");
 
 // C) Servicios de Lógica de Negocio (Core)
 // Aquí se registran IAuthService, ISeguridadService, etc.
