@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using AuthComponent.Shared.Models.Relacion;
 
 namespace AuthComponent.Shared.DTOs
 {

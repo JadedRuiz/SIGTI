@@ -59,16 +59,16 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.2" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.11.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AuthComponent.Core\AuthComponent.Core.csproj" />
+    <ProjectReference Include="..\AuthComponent.Infrastructure\AuthComponent.Infrastructure.csproj" />
     <ProjectReference Include="..\AuthComponent.Shared\AuthComponent.Shared.csproj" />
   </ItemGroup>
 

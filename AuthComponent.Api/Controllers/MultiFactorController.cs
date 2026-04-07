@@ -1,4 +1,6 @@
-﻿using AuthComponent.Core.Interfaces;
+﻿using AuthComponent.Core.Interfaces.Services;
+using AuthComponent.Core.Services;
+using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +13,21 @@ namespace AuthComponent.Api.Controllers
         IMultiFactorService _mlfService
     ) : ControllerBase
     {
+
+        [HttpPost("GenerarSesionMultifactor")]
+        public async Task<GeneralResponse<GenerarAccesoMultifactorResponse>> MultifactorSessionGenerate(GenenerarAccesoMultifactorRequest request)
+        {
+            var origin = Request.Headers.Origin.ToString();
+            return await _mlfService.MultifactorSessionGenerateAsync(request, origin);
+            
+        }
+
+        [HttpPost("ValidarSessionMultifactor")]
+        public async Task<GeneralResponse<bool>> ValidateMfaToken(ValidateMfaTokenRequest request)
+        {
+            return await _mlfService.ValidateMfaTokenAsync(request.token);
+        }
+
         [HttpPost("Obtener2FADisponibles")]
         public async Task<ActionResult<GeneralResponse<List<string>>>> Obtener2FADisponibles(Obtener2FAHabilitadosRequest req)
         {

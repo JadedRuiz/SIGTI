@@ -5,6 +5,7 @@
   </Project>
   <Project Path="AuthComponent.Api/AuthComponent.Api.csproj" />
   <Project Path="AuthComponent.Core/AuthComponent.Core.csproj" />
+  <Project Path="AuthComponent.Infrastructure/AuthComponent.Infrastructure.csproj" Id="8fac5c19-ce31-4d89-ac48-acec8c8a584a" />
   <Project Path="AuthComponent.Shared/AuthComponent.Shared.csproj" />
   <Project Path="FileViewerService/AuthComponent.ViewerService.csproj" />
 </Solution>

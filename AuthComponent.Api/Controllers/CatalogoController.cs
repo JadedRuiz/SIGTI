@@ -1,4 +1,4 @@
-﻿using AuthComponent.Core.Interfaces;
+﻿using AuthComponent.Core.Interfaces.Services;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
 using Microsoft.AspNetCore.Authorization;

@@ -1,7 +1,7 @@
 using AuthComponent.Core.Data;
 using AuthComponent.Core.Services;
-using AuthComponent.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using AuthComponent.Core.Interfaces.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

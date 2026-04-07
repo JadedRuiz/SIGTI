@@ -1,15 +1,16 @@
-﻿using AuthComponent.Core.Interfaces;
+﻿using AuthComponent.Core.Interfaces.Services;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
-using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AuthComponent.Api.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
-    public class AuthController(IAuthService authService, ILogger<AuthController> logger) : ControllerBase
+    public class AuthController(
+        IAuthService _service, 
+        ILogger<AuthController> logger
+    ) : ControllerBase
     {
         [HttpPost("Login")]
         public async Task<ActionResult<GeneralResponse<LoginDto>>> Login([FromBody] AuthComponent.Shared.DTOs.LoginRequest request)
@@ -17,11 +18,11 @@ namespace AuthComponent.Api.Controllers
             try
             {
                 // 1. Validamos los permisos de la Plataforma
-                if (!await authService.ValidarPermisosAsync(request.AppKey, (int)request.PlatAuthId))
+                if (!await _service.ValidarPermisosAsync(request.AppKey, (int)request.PlatAuthId))
                     return StatusCode(403, GeneralResponse<LoginDto>.Failure(DiccionarioMensajes.AUTH.PlataformaSinPermiso));
 
                 // 2. Iniciamos sesión
-                var loginResult = await authService.LoginAsync(request);
+                var loginResult = await _service.LoginAsync(request);
 
                 // 3. Validamos resultado exitoso
                 if (!loginResult.Success)
@@ -32,7 +33,8 @@ namespace AuthComponent.Api.Controllers
                 // 4. Retornamos el respuesta positiva
                 return Ok(loginResult);
 
-            } catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 logger.LogError(ex, "[AuthController:Login] Error:", request.Usuario);
                 return StatusCode(500, GeneralResponse<LoginDto>.Failure(DiccionarioMensajes.GE.ServerError));
@@ -48,35 +50,6 @@ namespace AuthComponent.Api.Controllers
                 Respuesta = "Exito",
                 lError = false
             };
-        }
-
-        [HttpPost("GenerarSesionMultifactor")]
-        public async Task<GeneralResponse<GenerarAccesoMultifactorResponse>> MultifactorSessionGenerate(GenenerarAccesoMultifactorRequest request)
-        {
-            try
-            {
-                var origin = Request.Headers.Origin.ToString();
-                return await authService.MultifactorSessionGenerateAsync(request, origin);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "[AuthController:MultifactorSessionGenerate] Error");
-                return GeneralResponse<GenerarAccesoMultifactorResponse>.Failure(DiccionarioMensajes.GE.ServerError);
-            }
-        }
-
-        [HttpPost("ValidarSessionMultifactor")]
-        public async Task<GeneralResponse<bool>> ValidateMfaToken(ValidateMfaTokenRequest request)
-        {
-            try
-            {
-                return await authService.ValidateMfaTokenAsync(request.token);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "[AuthController:ValidateMfaToken] Error");
-                return GeneralResponse<bool>.Failure(DiccionarioMensajes.GE.ServerError);
-            }
         }
     }
 }

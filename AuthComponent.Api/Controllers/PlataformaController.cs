@@ -1,10 +1,10 @@
 ﻿
 using AuthComponent.Shared.DTOs;
-using AuthComponent.Core.Interfaces;
 using AuthComponent.Shared.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AuthComponent.Shared.Models;
+using AuthComponent.Core.Interfaces.Services;
 
 namespace AuthComponent.Api.Controllers
 {

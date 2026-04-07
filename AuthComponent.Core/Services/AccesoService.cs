@@ -1,13 +1,10 @@
-﻿using AuthComponent.Core.Data;
-using AuthComponent.Core.Interfaces;
+﻿using AuthComponent.Core.Interfaces.Repositories;
+using AuthComponent.Core.Interfaces.Services;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;
 using AuthComponent.Shared.Models.Log;
 using AuthComponent.Shared.Models.Relacion;
 using AuthComponent.Shared.Models.Seguridad;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -15,12 +12,13 @@ using System.Text;
 namespace AuthComponent.Core.Services
 {
     internal class AccesoService(
-        AppDbContext _context,
-        ThrottleService _throttle,
-        IGeneralService _generalService
+        IAccesoRepository _repository,
+        IThrottleService _throttle,
+        ITokenService _tokenService,
+        ICryptoService _crypto,
+        IConfigService _config
     ) : IAccesoService
     {
-
         public async Task<GeneralResponse<string>> CreateAccessAsync(CrearAccesoRequest req)
         {
             var acceso = new Accesos
@@ -34,8 +32,8 @@ namespace AuthComponent.Core.Services
                 CreadoEn = DateTime.UtcNow,
             };
 
-            _context.Accesos.Add(acceso);
-            await _context.SaveChangesAsync();
+            await _repository.SaveAccessAsync(acceso);
+            await _repository.SaveChangesAsync();
 
             var permisos = req.Permisos.Select(p => new AccesoComponente
             {
@@ -43,8 +41,8 @@ namespace AuthComponent.Core.Services
                 ComponenteId = p.ComponenteId,
             }).ToList();
 
-            _context.AccesoComponentes.AddRange(permisos);
-            await _context.SaveChangesAsync();
+            await _repository.SaveAccesoComponentesAsync(permisos);
+            await _repository.SaveChangesAsync();
 
             var url = await FirmarAcceso(acceso.PublicId);
 
@@ -53,173 +51,163 @@ namespace AuthComponent.Core.Services
 
         public async Task<GeneralResponse<IniciarSesionResponse>> LoginAsync(IniciarSesionRequest req, string origin)
         {
-            // 1. Versión
-            var version = await _generalService.GetConfigDb("VERSION_APP");
-            if (req.Version != version)
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.VersionError);
-
-            // 2. Parsear PublicId
-            if (!Guid.TryParse(req.AccesoId, out var publicId))
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.NoAutorizado);
-
-            // 3. Rate Limit base
-            var throttleBase = _throttle.VerificarRateLimit(req.AccesoId, "standard");
-            if (throttleBase.Bloqueado)
+            try
             {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, throttleBase.Razon);
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.DemasiadasSolicitudes);
-            }
+                // 1. Versión
+                var version = await _config.GetConfigAsync("VERSION_APP");
+                if (req.Version != version)
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.VersionError);
 
-            // 4. Verificar HMAC
-            var semilla = await _generalService.GetConfigDb("SEMILLA_FIRMA");
-            var firmaEsperada = _generalService.GenerateHmac(publicId.ToString(), semilla);
-            var firmaEsperadaBytes = Encoding.UTF8.GetBytes(firmaEsperada);
-            var firmaRecibidaBytes = Encoding.UTF8.GetBytes(req.Firma);
+                // 2. Parsear PublicId
+                if (!Guid.TryParse(req.AccesoId, out var publicId))
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.NoAutorizado);
 
-            if (!CryptographicOperations.FixedTimeEquals(firmaRecibidaBytes, firmaEsperadaBytes))
-            {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, "HMAC inválido");
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.NoAutorizado);
-            }
-
-            // 5. Buscar acceso por PublicId
-            var acceso = await _context.Accesos
-                .FirstOrDefaultAsync(a => a.PublicId == publicId && a.Activo);
-
-            if (acceso == null)
-            {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, "Acceso no encontrado o inactivo");
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.NoAutorizado);
-            }
-
-            // 6. Ahora que conocemos el tier real, re-verificar con límite correcto
-            var throttleTier = _throttle.VerificarRateLimit(req.AccesoId, acceso.Tier);
-            if (throttleTier.Bloqueado)
-            {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, throttleTier.Razon);
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.DemasiadasSolicitudes);
-            }
-
-            // 7. Validaciones ANTES de queries
-            if (acceso.Vigencia < DateTime.UtcNow)
-            {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, "Acceso expirado");
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.NoAutorizado);
-            }
-
-            var uri = new Uri(origin);
-            var allowedHost = new Uri(acceso.Dominio).Host;
-
-            if (string.IsNullOrEmpty(origin) || uri.Host != allowedHost)
-            {
-                await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                    false, $"Dominio no autorizado: {origin}");
-                return GeneralResponse<IniciarSesionResponse>.Failure(
-                    DiccionarioMensajes.GE.NoAutorizado);
-            }
-
-            // 8. Buscar si YA existe una sesión activa para este mismo dispositivo (Fingerprint)
-            var sesionExistente = await _context.Sesiones
-                .FirstOrDefaultAsync(s => s.AccesoId == acceso.Id
-                                       && s.Fingerprint == req.Fingerprint
-                                       && s.Expira > DateTime.UtcNow);
-
-            Sesiones sesionAUsar;
-
-            if (sesionExistente != null)
-            {
-                // 9A. REUTILIZAR SESIÓN: 
-                // Ya tiene un lugar asignado, solo actualizamos su tiempo y rotamos el nonce por seguridad.
-                sesionExistente.Expira = DateTime.UtcNow.AddMinutes(15);
-                sesionExistente.Nonce = Guid.NewGuid().ToString("N");
-                _context.Sesiones.Update(sesionExistente);
-
-                sesionAUsar = sesionExistente;
-            }
-            else
-            {
-                // 9B. NUEVA SESIÓN:
-                // Validamos si hay espacio para una sesión nueva (Sesiones concurrentes)
-                var throttleSesiones = await _throttle.VerificarSesionesConcurrentesAsync(
-                    req.AccesoId, acceso.Id, acceso.Tier, _context);
-
-                if (throttleSesiones.Bloqueado)
+                // 3. Rate Limit base
+                var throttleBase = _throttle.VerificarRateLimit(req.AccesoId, "standard");
+                if (throttleBase.Bloqueado)
                 {
                     await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
-                        false, throttleSesiones.Razon);
+                        false, throttleBase.Razon);
                     return GeneralResponse<IniciarSesionResponse>.Failure(
                         DiccionarioMensajes.GE.DemasiadasSolicitudes);
                 }
 
-                // Spike anómalo — loguear pero no bloquear (solo observar al inicio)
-                if (_throttle.EsSpikeAnomalo(req.AccesoId))
-                    await RegistrarLogAsync(req.AccesoId, null, "spike-anomalo", null,
-                        true, $"Spike detectado en {req.AccesoId}");
+                // 4. Verificar HMAC
+                var semilla = await _config.GetConfigAsync("SEMILLA_FIRMA");
+                var firmaEsperada = _crypto.GenerateHmac(publicId.ToString(), semilla);
+                var firmaEsperadaBytes = Encoding.UTF8.GetBytes(firmaEsperada);
+                var firmaRecibidaBytes = Encoding.UTF8.GetBytes(req.Firma);
 
-                // Crear sesión en base de datos
-                sesionAUsar = new Sesiones
+                if (!CryptographicOperations.FixedTimeEquals(firmaRecibidaBytes, firmaEsperadaBytes))
                 {
-                    AccesoId = acceso.Id,
-                    Nonce = Guid.NewGuid().ToString("N"),
-                    Fingerprint = req.Fingerprint,
-                    Expira = DateTime.UtcNow.AddMinutes(15),
-                    CreadaEn = DateTime.UtcNow
-                };
-                _context.Sesiones.Add(sesionAUsar);
-            }
+                    await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                        false, "HMAC inválido");
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.NoAutorizado);
+                }
 
-            // 10. Cargar permisos
-            var permisos = await _context.AccesoComponentes
-                .Include(ac => ac.Componente)
-                .Where(ac => ac.AccesoId == acceso.Id)
-                .Select(ac => new PermisosResponse(ac.Componente.Clave, ac.PermisoRead, ac.PermisoRead, ac.PermisoAdmin))
-                .ToListAsync();
+                // 5. Buscar acceso por PublicId
+                var acceso = await _repository.GetByPublicIdAsync(publicId);
 
-            // 11. Guardar los cambios (ya sea el UPDATE o el INSERT)
-            await _context.SaveChangesAsync();
+                if (acceso == null)
+                {
+                    await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                        false, "Acceso no encontrado o inactivo");
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.NoAutorizado);
+                }
 
-            // 12. JWT firmado (Usando los datos de sesionAUsar)
-            var jwtKey = await _generalService.GetConfigDb("JWT_SECRET");
-            var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
+                // 6. Ahora que conocemos el tier real, re-verificar con límite correcto
+                var throttleTier = _throttle.VerificarRateLimit(req.AccesoId, acceso.Tier);
+                if (throttleTier.Bloqueado)
+                {
+                    await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                        false, throttleTier.Razon);
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.DemasiadasSolicitudes);
+                }
 
-            var claims = new[]
-            {
+                // 7. Validaciones ANTES de queries
+                if (acceso.Vigencia < DateTime.Now)
+                {
+                    await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                        false, "Acceso expirado");
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.NoAutorizado);
+                }
+
+                var uri = new Uri(origin);
+                var allowedHost = new Uri(acceso.Dominio).Host;
+
+                if (string.IsNullOrEmpty(origin) || uri.Host != allowedHost)
+                {
+                    await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                        false, $"Dominio no autorizado: {origin}");
+                    return GeneralResponse<IniciarSesionResponse>.Failure(
+                        DiccionarioMensajes.GE.NoAutorizado);
+                }
+
+                // 8. Buscar si YA existe una sesión activa para este mismo dispositivo (Fingerprint)
+                var sesionExistente = await _repository
+                    .GetSesionActivaAsync(acceso.Id, req.Fingerprint);
+
+                Sesiones sesionAUsar;
+
+                if (sesionExistente != null)
+                {
+                    // 9A. REUTILIZAR SESIÓN: 
+                    // Ya tiene un lugar asignado, solo actualizamos su tiempo y rotamos el nonce por seguridad.
+                    sesionExistente.Expira = DateTime.UtcNow.AddMinutes(15);
+                    sesionExistente.Nonce = Guid.NewGuid().ToString("N");
+                    await _repository.UpdateSesionAsync(sesionExistente);
+
+                    sesionAUsar = sesionExistente;
+                }
+                else
+                {
+                    // 9B. NUEVA SESIÓN:
+                    // Validamos si hay espacio para una sesión nueva (Sesiones concurrentes)
+                    var throttleSesiones = await _throttle.VerificarSesionesConcurrentesAsync(
+                        req.AccesoId, acceso.Id, acceso.Tier);
+
+                    if (throttleSesiones.Bloqueado)
+                    {
+                        await RegistrarLogAsync(req.AccesoId, null, "iniciar-sesion", null,
+                            false, throttleSesiones.Razon);
+                        return GeneralResponse<IniciarSesionResponse>.Failure(
+                            DiccionarioMensajes.GE.DemasiadasSolicitudes);
+                    }
+
+                    // Spike anómalo — loguear pero no bloquear (solo observar al inicio)
+                    if (_throttle.EsSpikeAnomalo(req.AccesoId))
+                        await RegistrarLogAsync(req.AccesoId, null, "spike-anomalo", null,
+                            true, $"Spike detectado en {req.AccesoId}");
+
+                    // Crear sesión en base de datos
+                    sesionAUsar = new Sesiones
+                    {
+                        AccesoId = acceso.Id,
+                        Nonce = Guid.NewGuid().ToString("N"),
+                        Fingerprint = req.Fingerprint,
+                        Expira = DateTime.UtcNow.AddMinutes(15),
+                        CreadaEn = DateTime.UtcNow
+                    };
+                    await _repository.AddSesionAsync(sesionAUsar);
+                }
+
+                // 10. Cargar permisos
+                var permisos = await _repository.GetPermisosAsync(acceso.Id);
+
+                // 11. Guardar los cambios (ya sea el UPDATE o el INSERT)
+                //await _repository.SaveAccesoComponentesAsync(permisos);
+
+                await _repository.SaveChangesAsync();
+
+                // 12. JWT firmado (Usando los datos de sesionAUsar)
+                var jwtKey = await _config.GetConfigAsync("JWT_SECRET");
+                var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
+
+                var claims = new[]
+                {
                 new Claim("accesoId", acceso.Id.ToString()),
                 new Claim("sesionId", sesionAUsar.Id.ToString()),
                 new Claim("nonce",    sesionAUsar.Nonce),
                 new Claim("tier",     acceso.Tier)
             };
 
-            var tokenDescriptor = new SecurityTokenDescriptor
+                var sessionToken = _tokenService.GenerateToken(claims, sesionAUsar.Expira, keyBytes);
+
+                await RegistrarLogAsync(req.AccesoId, sesionAUsar.Id, "iniciar-sesion", null, true, null);
+
+                return GeneralResponse<IniciarSesionResponse>.Ok(
+                    new IniciarSesionResponse(sessionToken, permisos, sesionAUsar.Expira));
+            } catch (Exception ex)
             {
-                Subject = new ClaimsIdentity(claims),
-                Expires = sesionAUsar.Expira,
-                Issuer = "AuthComponent",
-                Audience = "YucatanGob",
-                SigningCredentials = new SigningCredentials(
-                    new SymmetricSecurityKey(keyBytes),
-                    SecurityAlgorithms.HmacSha256Signature)
-            };
-
-            var handler = new JwtSecurityTokenHandler();
-            var sessionToken = handler.WriteToken(handler.CreateToken(tokenDescriptor));
-
-            await RegistrarLogAsync(req.AccesoId, sesionAUsar.Id, "iniciar-sesion", null, true, null);
-
-            return GeneralResponse<IniciarSesionResponse>.Ok(
-                new IniciarSesionResponse(sessionToken, permisos, sesionAUsar.Expira));
+                return GeneralResponse<IniciarSesionResponse>.Failure(
+                            DiccionarioMensajes.GE.ServerError);
+            }
         }
 
         public async Task<GeneralResponse<ValidarAccionResponse>> AccionValidateAsync(
@@ -228,46 +216,32 @@ namespace AuthComponent.Core.Services
         {
             try
             {
-                var handler = new JwtSecurityTokenHandler();
-
                 // 1. Validar formato token
-                if (!handler.CanReadToken(req.SessionToken))
+                if (!_tokenService.CanReadToken(req.SessionToken))
                     return GeneralResponse<ValidarAccionResponse>.Failure(
                         DiccionarioMensajes.GE.NoAutorizado);
 
                 // 2. Validar JWT
-                var jwtKey = await _generalService.GetConfigDb("JWT_SECRET");
+                var jwtKey = await _config.GetConfigAsync("JWT_SECRET");
                 var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
 
-                var parameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = "AuthComponent",
-                    ValidateAudience = true,
-                    ValidAudience = "YucatanGob",
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
-                    ClockSkew = TimeSpan.Zero
-                };
+                var validationResponse = await _tokenService.ValidateToken(req.SessionToken, keyBytes);
 
-                ClaimsPrincipal principal;
-                SecurityToken validatedToken;
+                if (!validationResponse.Success)
+                    return GeneralResponse<ValidarAccionResponse>.Failure(DiccionarioMensajes.GE.NoAutorizado);
 
-                try
-                {
-                    principal = handler.ValidateToken(req.SessionToken, parameters, out validatedToken);
-                }
-                catch
-                {
-                    return GeneralResponse<ValidarAccionResponse>.Failure(
-                        DiccionarioMensajes.GE.NoAutorizado);
-                }
+                var principal = validationResponse.Data;
 
                 // 3. Obtener claims
-                var accesoId = int.Parse(principal.FindFirst("accesoId")!.Value);
-                var sesionId = int.Parse(principal.FindFirst("sesionId")!.Value);
-                var nonce = principal.FindFirst("nonce")!.Value;
+                var accesoIdStr = principal.FindFirst("accesoId")?.Value;
+                var sesionIdStr = principal.FindFirst("sesionId")?.Value;
+                var nonce = principal.FindFirst("nonce")?.Value;
+
+                if (accesoIdStr == null || sesionIdStr == null || nonce == null)
+                    return GeneralResponse<ValidarAccionResponse>.Failure(DiccionarioMensajes.GE.NoAutorizado);
+
+                var accesoId = int.Parse(accesoIdStr);
+                var sesionId = int.Parse(sesionIdStr);
 
                 // 4. Rate limit base
                 var throttle = _throttle.VerificarRateLimit(accesoId.ToString(), "standard");
@@ -281,12 +255,7 @@ namespace AuthComponent.Core.Services
                 }
 
                 // 5. Obtener sesión + acceso
-                var sesion = await _context.Sesiones
-                    .Include(s => s.Acceso)
-                    .FirstOrDefaultAsync(s =>
-                        s.Id == sesionId &&
-                        s.AccesoId == accesoId &&
-                        s.Nonce == nonce);
+                var sesion = await _repository.GetSesionConAccesoAsync(sesionId, accesoId, nonce);
 
                 if (sesion == null)
                 {
@@ -338,11 +307,7 @@ namespace AuthComponent.Core.Services
                 }
 
                 // 9. Permisos
-                var permiso = await _context.AccesoComponentes
-                    .Include(ac => ac.Componente)
-                    .FirstOrDefaultAsync(ac =>
-                        ac.AccesoId == accesoId &&
-                        ac.Componente.Clave == req.WidgetClave);
+                var permiso = await _repository.GetPermisoAsync(accesoId, req.WidgetClave);
 
                 if (permiso == null)
                 {
@@ -384,7 +349,7 @@ namespace AuthComponent.Core.Services
                     nuevo = true;
                     nuevaExpiracion = sesion.Expira;
 
-                    await _context.SaveChangesAsync();
+                    await _repository.SaveChangesAsync();
 
                     var claimsToRefresh = new[]
                     {
@@ -394,18 +359,7 @@ namespace AuthComponent.Core.Services
                         new Claim("tier", sesion.Acceso.Tier)
                     };
 
-                    var tokenDescriptor = new SecurityTokenDescriptor
-                    {
-                        Subject = new ClaimsIdentity(claimsToRefresh),
-                        Expires = sesion.Expira,
-                        Issuer = "AuthComponent",
-                        Audience = "YucatanGob",
-                        SigningCredentials = new SigningCredentials(
-                            new SymmetricSecurityKey(keyBytes),
-                            SecurityAlgorithms.HmacSha256Signature)
-                    };
-
-                    nuevoJwt = handler.WriteToken(handler.CreateToken(tokenDescriptor));
+                    nuevoJwt = _tokenService.GenerateToken(claimsToRefresh, sesion.Expira, keyBytes);
                 }
 
                 await RegistrarLogAsync(accesoId.ToString(), sesionId,
@@ -436,8 +390,8 @@ namespace AuthComponent.Core.Services
                 return GeneralResponse<bool>.Failure(
                     DiccionarioMensajes.GE.NoAutorizado);
 
-            var semilla = await _generalService.GetConfigDb("SEMILLA_FIRMA");
-            var firmaEsperada = _generalService.GenerateHmac(publicId.ToString(), semilla);
+            var semilla = await _config.GetConfigAsync("SEMILLA_FIRMA");
+            var firmaEsperada = _crypto.GenerateHmac(publicId.ToString(), semilla);
             var firmaEsperadaBytes = Encoding.UTF8.GetBytes(firmaEsperada);
             var firmaRecibidaBytes = Encoding.UTF8.GetBytes(firma);
 
@@ -449,8 +403,7 @@ namespace AuthComponent.Core.Services
                     DiccionarioMensajes.GE.NoAutorizado);
             }
 
-            var acceso = await _context.Accesos
-                .FirstOrDefaultAsync(a => a.PublicId.ToString() == publicIdStr && a.Activo);
+            var acceso = await _repository.GetByPublicIdStringAsync(publicIdStr);
 
             if (acceso == null || acceso.Vigencia < DateTime.UtcNow)
                 return GeneralResponse<bool>.Failure(DiccionarioMensajes.GE.Mensaje("Acceso inactivo o expirado"));
@@ -461,8 +414,7 @@ namespace AuthComponent.Core.Services
             if (uriPedida.Host != allowedHost)
                 return GeneralResponse<bool>.Failure(DiccionarioMensajes.GE.Mensaje("URL de redirección no autorizada"));
 
-            var tienePermiso = await _context.AccesoComponentes
-                .AnyAsync(ac => ac.AccesoId == acceso.Id && ac.Componente.Clave == req.WidgetClave && (ac.PermisoRead || ac.PermisoAdmin));
+            var tienePermiso = await _repository.TienePermisoAsync(acceso.Id, req.WidgetClave);
 
             if (!tienePermiso)
                 return GeneralResponse<bool>.Failure(DiccionarioMensajes.GE.Mensaje($"No tiene permiso para {req.WidgetClave}"));
@@ -474,22 +426,29 @@ namespace AuthComponent.Core.Services
         {
             try
             {
-                var handler = new JwtSecurityTokenHandler();
-                var jwtKey = await _generalService.GetConfigDb("JWT_SECRET");
+                var jwtKey = await _config.GetConfigAsync("JWT_SECRET");
                 var keyBytes = Encoding.UTF8.GetBytes(jwtKey);
 
-                var generalResponse = await _generalService.ValidateToken(handler, req.SessionToken, keyBytes);
+                var validationResponse = await _tokenService.ValidateToken(req.SessionToken, keyBytes);
 
-                if (!generalResponse.Success)
+                if (!validationResponse.Success)
                     return GeneralResponse<RefrescarSesionResponse>.Failure(DiccionarioMensajes.GE.NoAutorizado);
-                
-                var accesoId = int.Parse(generalResponse.Data.FindFirstValue("accesoId").ToString());
-                var sesionId = int.Parse(generalResponse.Data.FindFirstValue("sesionId").ToString());
-                var nonce = generalResponse.Data.FindFirstValue("nonce").ToString();
-                var tier = generalResponse.Data.FindFirstValue("tier").ToString();
 
-                var sesion = await _context.Sesiones
-                    .FirstOrDefaultAsync(s => s.Id == sesionId && s.AccesoId == accesoId && s.Nonce == nonce);
+                var principal = validationResponse.Data;
+                var accesoIdStr = principal.FindFirst("accesoId")?.Value;
+                var sesionIdStr = principal.FindFirst("sesionId")?.Value;
+                var nonce = principal.FindFirst("nonce")?.Value;
+                var tier = principal.FindFirst("tier")?.Value;
+
+                if (accesoIdStr == null || sesionIdStr == null || nonce == null || tier == null)
+                {
+                    await RegistrarLogAsync(null, null, "refrescar-sesion", null, false, "Faltan claims en el token");
+                    return GeneralResponse<RefrescarSesionResponse>.Failure(DiccionarioMensajes.GE.NoAutorizado);
+                }
+
+                var accesoId = int.Parse(accesoIdStr);
+                var sesionId = int.Parse(sesionIdStr);
+                var sesion = await _repository.GetSesionConAccesoAsync(sesionId, accesoId, nonce);
 
                 if (sesion == null || sesion.Expira < DateTime.UtcNow || sesion.Fingerprint != req.Fingerprint)
                 {
@@ -500,7 +459,7 @@ namespace AuthComponent.Core.Services
                 string newNonce = Guid.NewGuid().ToString("N");
                 sesion.Nonce = newNonce;
                 sesion.Expira = DateTime.UtcNow.AddMinutes(15);
-                await _context.SaveChangesAsync();
+                await _repository.SaveChangesAsync();
 
                 var claimsToRefresh = new[]
                 {
@@ -510,7 +469,7 @@ namespace AuthComponent.Core.Services
                     new Claim("tier", tier)
                 };
 
-                var sessionTokenNuevo = _generalService.CreateToken(handler, claimsToRefresh, keyBytes, sesion.Expira);
+                var sessionTokenNuevo = _tokenService.GenerateToken(claimsToRefresh, sesion.Expira, keyBytes);
 
                 await RegistrarLogAsync(accesoId.ToString(), sesionId, "refrescar-sesion", null, true, "Sesión extendida exitosamente");
 
@@ -537,16 +496,16 @@ namespace AuthComponent.Core.Services
                 CreadoEn = DateTime.UtcNow
             };
 
-            _context.AccesosLogs.Add(logAcceso);
-            await _context.SaveChangesAsync();
+            await _repository.SaveLogAsync(logAcceso);
+            await _repository.SaveChangesAsync();
         }
 
         private async Task<string> FirmarAcceso(Guid publicId)
         {
-            var semilla = await _generalService.GetConfigDb("SEMILLA_FIRMA");
-            var version = await _generalService.GetConfigDb("VERSION_APP");
+            var semilla = await _config.GetConfigAsync("SEMILLA_FIRMA");
+            var version = await _config.GetConfigAsync("VERSION_APP");
             var payload = publicId.ToString();
-            var firma = _generalService.GenerateHmac(payload, semilla);
+            var firma = _crypto.GenerateHmac(payload, semilla);
             return $"{version}.{payload}.{firma}";
         }
     }

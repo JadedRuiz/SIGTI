@@ -1,4 +1,4 @@
-﻿using AuthComponent.Core.Interfaces;
+﻿using AuthComponent.Core.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 
 namespace AuthComponent.Core.Services

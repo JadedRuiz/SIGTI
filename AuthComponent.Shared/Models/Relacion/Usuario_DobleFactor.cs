@@ -19,6 +19,10 @@ namespace AuthComponent.Shared.Models.Relacion
 
         public string? Codigo { get; set; }
 
+        public string? SecretKey { get; set; }
+
+        public bool Confirmado { get; set; }
+
         public DateOnly? DtConfirmacion { get; set; }
 
         [Required(ErrorMessage = "La columna Activa es obligatoria")]

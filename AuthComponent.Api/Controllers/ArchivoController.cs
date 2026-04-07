@@ -1,5 +1,5 @@
 ﻿using AuthComponent.Core.Clases.Dto;
-using AuthComponent.Core.Interfaces;
+using AuthComponent.Core.Interfaces.Services;
 using AuthComponent.Core.Services;
 using AuthComponent.Shared.Constants;
 using AuthComponent.Shared.DTOs;

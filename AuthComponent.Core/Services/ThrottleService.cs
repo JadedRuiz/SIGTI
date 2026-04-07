@@ -1,5 +1,5 @@
-﻿using AuthComponent.Core.Data;
-using Microsoft.EntityFrameworkCore;
+﻿using AuthComponent.Core.Interfaces.Repositories;
+using AuthComponent.Core.Interfaces.Services;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace AuthComponent.Core.Services
@@ -9,12 +9,19 @@ namespace AuthComponent.Core.Services
     {
         public static ThrottleResult Permitido(int restantes) =>
             new(false, restantes, null);
+
         public static ThrottleResult Excedido(string razon) =>
             new(true, 0, razon);
     }
 
-    internal class ThrottleService(IMemoryCache _cache)
+    internal class ThrottleService : IThrottleService
     {
+        private readonly IMemoryCache _cache;
+        private readonly IAccesoRepository _accesoRepository;
+
+        // Lock por clave para evitar race conditions
+        private static readonly Dictionary<string, object> _locks = new();
+
         // Límites por tier — configurable
         private static readonly Dictionary<string, (int PorMinuto, int SesionesConcurrentes)> Limites = new()
         {
@@ -22,25 +29,40 @@ namespace AuthComponent.Core.Services
             { "extend",  (60, 20) }
         };
 
+        public ThrottleService(
+            IMemoryCache cache,
+            IAccesoRepository accesoRepository)
+        {
+            _cache = cache;
+            _accesoRepository = accesoRepository;
+        }
+
         // ── Capa 1: requests por minuto por PublicId ──────────────────────────
         public ThrottleResult VerificarRateLimit(string publicId, string tier)
         {
             var limite = ObtenerLimite(tier);
             var claveContador = $"rl:{publicId}:{VentanaActual()}";
 
-            var count = _cache.GetOrCreate(claveContador, entry =>
-            {
-                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
-                return 0;
-            });
+            var lockObj = ObtenerLock(claveContador);
 
-            // Incrementar de forma segura
-            count++;
-            _cache.Set(claveContador, count,
-                new MemoryCacheEntryOptions
+            int count;
+
+            lock (lockObj)
+            {
+                count = _cache.GetOrCreate(claveContador, entry =>
                 {
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2)
+                    entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2);
+                    return 0;
                 });
+
+                count++;
+
+                _cache.Set(claveContador, count,
+                    new MemoryCacheEntryOptions
+                    {
+                        AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(2)
+                    });
+            }
 
             if (count > limite.PorMinuto)
                 return ThrottleResult.Excedido(
@@ -50,24 +72,18 @@ namespace AuthComponent.Core.Services
         }
 
         // ── Capa 2: sesiones concurrentes activas por PublicId ────────────────
-        // Esta se llama ANTES de crear la sesión nueva
         public async Task<ThrottleResult> VerificarSesionesConcurrentesAsync(
             string publicId,
             int accesoId,
-            string tier,
-            AppDbContext context)
+            string tier)
         {
             var limite = ObtenerLimite(tier);
-
             var claveSesiones = $"sesiones:{publicId}";
 
-            // Intentar desde caché primero
             if (!_cache.TryGetValue(claveSesiones, out int sesionesCacheadas))
             {
-                // Consultar BD si no está en caché
-                sesionesCacheadas = await context.Sesiones
-                    .CountAsync(s => s.AccesoId == accesoId
-                                  && s.Expira > DateTime.UtcNow);
+                sesionesCacheadas = await _accesoRepository
+                    .GetCachedAccessSessionsAsync(accesoId);
 
                 _cache.Set(claveSesiones, sesionesCacheadas,
                     new MemoryCacheEntryOptions
@@ -80,11 +96,11 @@ namespace AuthComponent.Core.Services
                 return ThrottleResult.Excedido(
                     $"Límite de {limite.SesionesConcurrentes} sesiones activas superado");
 
-            return ThrottleResult.Permitido(limite.SesionesConcurrentes - sesionesCacheadas);
+            return ThrottleResult.Permitido(
+                limite.SesionesConcurrentes - sesionesCacheadas);
         }
 
         // ── Capa 3: detección de spike anómalo ───────────────────────────────
-        // Compara la ventana actual contra el promedio histórico de las últimas N ventanas
         public bool EsSpikeAnomalo(string publicId, int factorMultiplicador = 5)
         {
             var ventanaActual = VentanaActual();
@@ -93,14 +109,13 @@ namespace AuthComponent.Core.Services
             if (!_cache.TryGetValue(claveActual, out int countActual) || countActual == 0)
                 return false;
 
-            // Promedio de las últimas 10 ventanas
             var conteos = Enumerable.Range(1, 10)
                 .Select(i => $"rl:{publicId}:{ventanaActual - i}")
                 .Select(clave => _cache.TryGetValue(clave, out int c) ? c : 0)
                 .ToList();
 
             var ventanasConDatos = conteos.Count(c => c > 0);
-            if (ventanasConDatos < 3) return false; // sin historial suficiente
+            if (ventanasConDatos < 3) return false;
 
             var promedio = conteos.Where(c => c > 0).Average();
             return countActual > promedio * factorMultiplicador;
@@ -108,9 +123,20 @@ namespace AuthComponent.Core.Services
 
         // ── Helpers ──────────────────────────────────────────────────────────
         private static long VentanaActual() =>
-            DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60; // ventana de 1 minuto
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
 
         private static (int PorMinuto, int SesionesConcurrentes) ObtenerLimite(string tier) =>
             Limites.TryGetValue(tier, out var l) ? l : Limites["standard"];
+
+        private static object ObtenerLock(string key)
+        {
+            lock (_locks)
+            {
+                if (!_locks.ContainsKey(key))
+                    _locks[key] = new object();
+
+                return _locks[key];
+            }
+        }
     }
 }
